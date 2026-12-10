@@ -204,6 +204,13 @@ details.town summary .n { font-size: 13px; color: var(--muted); white-space: now
 .blk .lab span { font-weight: 400; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .blk .two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px; }
 @media (max-width: 420px) { .blk .two { grid-template-columns: minmax(0, 1fr); } }
+.combo { position: relative; }
+.combo-list { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); max-height: 260px; overflow-y: auto; margin: 0; padding: 4px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(20, 12, 40, .18); }
+.combo-list li { padding: 9px 10px; border-radius: 7px; cursor: pointer; font-size: 15px; }
+.combo-list li.on, .combo-list li:hover { background: var(--accent-soft); color: var(--accent); }
+.combo-list li[aria-selected="true"] { font-weight: 700; }
+.combo-list .combo-empty { color: var(--muted); cursor: default; font-size: 14px; }
+.combo-list .combo-empty:hover { background: none; color: var(--muted); }
 .blk .half { display: grid; gap: 8px; padding-left: 10px; border-left: 3px solid var(--accent-soft); }
 .blk .hl { font-size: 13px; font-weight: 600; color: var(--muted); }
 .blk .check { font-size: 14px; }
@@ -437,7 +444,15 @@ function showSignIn(err) {
     catch (e) {
       if (e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")) { auth.signInWithRedirect(provider); return; }
       btn.disabled = false;
-      if (e && e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") st.textContent = "Sign-in didn't finish. Try again, and pick your NetID@uw.edu account.";
+      const code = (e && e.code) || "unknown";
+      const why = {
+        "auth/unauthorized-domain": "This web address isn't on Firebase's list of allowed sites. In Firebase, add it under Security → Authentication → Settings → Authorized domains.",
+        "auth/invalid-api-key": "The apiKey in index.html doesn't match Firebase. Re-copy it from Project settings → Your apps.",
+        "auth/api-key-not-valid.-please-pass-a-valid-api-key.": "The apiKey in index.html doesn't match Firebase. Re-copy it from Project settings → Your apps.",
+        "auth/operation-not-allowed": "Google sign-in isn't turned on. In Firebase, go to Security → Authentication → Sign-in method → Google → Enable.",
+        "auth/configuration-not-found": "Google sign-in isn't turned on. In Firebase, go to Security → Authentication → Sign-in method → Google → Enable."
+      }[code];
+      if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") st.textContent = (why || "Sign-in didn't finish. Try again, and pick your NetID@uw.edu account.") + " (Error: " + code + ")";
     }
   });
   gate(h("p", { class: "muted", text: "This map is for the UWSOM Spokane E25 class. Sign in with your UW Google account (your NetID@uw.edu) to see where everyone is rotating and add your own schedule." }),
@@ -712,13 +727,58 @@ function ensureDraft() {
   draft = me ? { name: me.name === "Unnamed classmate" ? "" : me.name, phone: me.phone, photo: me.photo, tw: me.tw, blocks: me.blocks.map(b => Object.assign({}, b, { b2: Object.assign({}, b.b2) })) }
              : { name: "", phone: "", photo: "", tw: false, blocks: BLOCKS.map(() => ({ site: "", rot: "", place: "", split: false, b2: { site: "", rot: "", place: "" } })) };
 }
+// Searchable location picker: type part of a town or state, then pick from the list.
+const STATE_OF = { WW: "WA", EW: "WA", ID: "ID", MT: "MT", WY: "WY", AK: "AK" };
+const siteLabel = id => BYID[id] ? BYID[id].name + ", " + STATE_OF[BYID[id].region] : (SPECIAL[id] || "");
+const SITE_CHOICES = [{ id: "tbd", label: SPECIAL.tbd }, { id: "other", label: SPECIAL.other }]
+  .concat(SITES.map(s => ({ id: s.id, label: siteLabel(s.id), key: (s.name + " " + STATE_OF[s.region] + " " + REGION_NAME[s.region]).toLowerCase() }))
+  .sort((a, c) => a.label.localeCompare(c.label)));
+let comboSeq = 0;
 function siteSelect(b, i) {
-  const s = h("select", { id: "site-" + i, onchange: e => { b.site = e.target.value; dirty = true; const dl = $("places-" + i); if (dl) fillPlaces(dl, b.site); } },
-    h("option", { value: "", text: "Location" }),
-    h("option", { value: "tbd", text: SPECIAL.tbd }),
-    REGIONS.map(([rc, rn]) => h("optgroup", { label: rn }, SITES.filter(s => s.region === rc).sort((a, c) => a.name.localeCompare(c.name)).map(s => h("option", { value: s.id, text: s.name })))),
-    h("option", { value: "other", text: SPECIAL.other }));
-  s.value = b.site; return s;
+  const listId = "sitelist-" + (++comboSeq);
+  const input = h("input", { type: "text", id: "site-" + i, class: "combo-in", role: "combobox", "aria-expanded": "false", "aria-controls": listId, "aria-autocomplete": "list", autocomplete: "off", placeholder: "Search town…", value: siteLabel(b.site) });
+  const list = h("ul", { class: "combo-list", id: listId, role: "listbox", hidden: true });
+  let matches = [], active = -1;
+  const pick = c => {
+    b.site = c.id; dirty = true; input.value = c.label; close();
+    const dl = $("places-" + i); if (dl) fillPlaces(dl, b.site);
+  };
+  function close() { list.hidden = true; input.setAttribute("aria-expanded", "false"); active = -1; }
+  function show() {
+    const q = input.value.trim().toLowerCase();
+    const showAll = !q || q === siteLabel(b.site).toLowerCase();
+    matches = showAll ? SITE_CHOICES : SITE_CHOICES.filter(c => (c.key || c.label.toLowerCase()).includes(q))
+      .sort((a, c) => (c.label.toLowerCase().startsWith(q) ? 1 : 0) - (a.label.toLowerCase().startsWith(q) ? 1 : 0));
+    list.textContent = "";
+    if (!matches.length) list.append(h("li", { class: "combo-empty", text: "No town matches. Try another spelling, or pick \"Other site\"." }));
+    matches.slice(0, 60).forEach((c, k) => {
+      const li = h("li", { role: "option", id: listId + "-" + k, class: k === active ? "on" : "", "aria-selected": String(c.id === b.site), text: c.label });
+      li.addEventListener("mousedown", e => { e.preventDefault(); pick(c); });
+      list.append(li);
+    });
+    list.hidden = false; input.setAttribute("aria-expanded", "true");
+  }
+  function move(d) {
+    if (list.hidden) show();
+    const n = Math.min(matches.length, 60); if (!n) return;
+    active = (active + d + n) % n;
+    [...list.children].forEach((li, k) => li.classList.toggle("on", k === active));
+    const li = list.children[active]; if (li) { li.scrollIntoView({ block: "nearest" }); input.setAttribute("aria-activedescendant", li.id); }
+  }
+  input.addEventListener("focus", () => { input.select(); show(); });
+  input.addEventListener("input", () => { active = -1; show(); });
+  input.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+    else if (e.key === "Enter") { if (!list.hidden) { e.preventDefault(); const c = matches[active >= 0 ? active : 0]; if (c && input.value.trim()) pick(c); } }
+    else if (e.key === "Escape") { close(); input.value = siteLabel(b.site); }
+  });
+  input.addEventListener("blur", () => {
+    if (!input.value.trim()) { if (b.site) { b.site = ""; dirty = true; const dl = $("places-" + i); if (dl) fillPlaces(dl, ""); } }
+    else input.value = siteLabel(b.site);
+    close();
+  });
+  return h("div", { class: "combo" }, input, list);
 }
 function fillPlaces(dl, site) { dl.textContent = ""; for (const v of PLACES[site] || []) dl.append(h("option", { value: v })); }
 function placeInput(b, i) {
