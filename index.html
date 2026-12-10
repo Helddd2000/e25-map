@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Where Are the Spokane E25s</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Encode+Sans+Condensed:wght@600;800&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: friendly class tool, quick to scan on a phone between rotations.
+   IDEA: a clerkship placement board, pins on the WWAMI region, block by block.
+   PICTURE: schematic five-state map with numbered pins, Alaska inset.
+   COLOUR and TYPE: deep violet with a warm gold mark; condensed display, Public Sans body.
+   LAYOUT: password card first; then map left, roster/form panel right, stacking on phones. */
+:root {
+  --bg: #f4f3f8; --surface: #ffffff; --ink: #1c1830; --muted: #5f5973; --line: #dcd7e6;
+  --land: #e9e5f1; --land-line: #c3bbd7; --state-label: #cbc2de; --accent: #4b2e83; --accent-ink: #ffffff;
+  --accent-soft: #ece6f8; --gold: #8a7740; --gold-soft: #f3eedd; --dot: #a69fbc; --warn: #a2401f; --ok: #2f6b45;
+  --display: "Encode Sans Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  --body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #13101b; --surface: #1c1828; --ink: #ece9f4; --muted: #aaa4bd; --line: #332d45;
+  --land: #252036; --land-line: #463d60; --state-label: #3a3350; --accent: #b9a3ee; --accent-ink: #15111f;
+  --accent-soft: #2c2444; --gold: #d6c48f; --gold-soft: #2e2a1e; --dot: #5f5779; --warn: #ec9471; --ok: #84c79a; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #13101b; --surface: #1c1828; --ink: #ece9f4; --muted: #aaa4bd; --line: #332d45;
+  --land: #252036; --land-line: #463d60; --state-label: #3a3350; --accent: #b9a3ee; --accent-ink: #15111f;
+  --accent-soft: #2c2444; --gold: #d6c48f; --gold-soft: #2e2a1e; --dot: #5f5779; --warn: #ec9471; --ok: #84c79a; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--body); overflow-x: clip;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 6vw, 52px); line-height: 1.02; margin: 0; text-wrap: balance; }
+h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; line-height: 1.1; }
+h3 { font-size: 20px; }
+.muted { color: var(--muted); } .small { font-size: 14px; }
+button, input, select { font: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 15px; padding: 10px 18px; min-height: 44px; border-radius: 10px; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn.danger { background: transparent; border-color: var(--warn); color: var(--warn); }
+.btn:disabled { opacity: .55; cursor: default; }
+.linkbtn { background: none; border: 0; padding: 6px 4px; min-height: 36px; color: var(--accent); font-weight: 600; font-size: 14px; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+input[type="text"], input[type="tel"], input[type="password"], input[type="search"], select {
+  font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; width: 100%; min-height: 44px; }
+label.f { display: grid; gap: 5px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.status { font-size: 14px; margin: 0; min-height: 1.3em; }
+.status.ok { color: var(--ok); } .status.err { color: var(--warn); }
+</style>
+</head>
+<body>
+
+<style>
+.gate { max-width: 440px; margin: 6vh auto 0; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 28px 24px; display: grid; gap: 16px; }
+.gate .mark { width: 54px; height: 54px; border-radius: 50%; background: var(--accent-soft); display: grid; place-items: center; }
+.gate form { display: grid; gap: 12px; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+</style>
+<section class="gate" id="gate" aria-labelledby="gate-title">
+  <div class="mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent)"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
+  <h1 id="gate-title" style="font-size:36px">Where are the Spokane E25s?</h1>
+  <div id="gate-body"><p class="muted">Loading…</p></div>
+</section>
+
+<div class="wrap" id="app" hidden>
+<style>
+header.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; }
+header.top p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
+.layout { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 940px) { .layout { grid-template-columns: minmax(0, 1.6fr) minmax(340px, 1fr); } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.mapcard { padding: 14px 14px 10px; display: grid; gap: 10px; }
+.blockhead { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; text-align: center; }
+.blockhead h2 { font-size: 24px; }
+.blockhead .sub { display: block; font-family: var(--body); font-size: 14px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+.iconbtn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 20px; cursor: pointer; }
+.iconbtn:disabled { opacity: .35; cursor: default; }
+.blocks { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 2px; }
+.blocks button { flex: 1 0 auto; scroll-snap-align: start; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 10px; padding: 6px 10px; min-height: 44px; cursor: pointer; font-size: 13px; line-height: 1.2; white-space: nowrap; }
+.blocks button b { display: block; color: var(--ink); font-size: 14px; }
+.blocks button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.blocks button[aria-pressed="true"] b { color: var(--accent-ink); }
+#map { width: 100%; height: auto; display: block; }
+#map .land { fill: var(--land); stroke: var(--land-line); stroke-width: 1; stroke-linejoin: round; }
+#map .stlabel { fill: var(--state-label); font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .12em; pointer-events: none; }
+#map .inset { fill: none; stroke: var(--land-line); stroke-dasharray: 3 4; }
+#map .insetlabel { fill: var(--muted); font-size: 11px; }
+#map .dot { fill: var(--dot); }
+#map .hit { fill: transparent; cursor: pointer; }
+#map .disc { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+#map .sel .disc { fill: var(--gold); }
+#map .num { fill: var(--accent-ink); font-weight: 700; font-size: 10px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+#map .sel .num { fill: var(--surface); }
+#map .sitelabel { fill: var(--ink); font-weight: 600; font-size: 12px; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+#map .face-ring { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+#map .sel .face-ring { stroke: var(--gold); stroke-width: 3; }
+#map .face-blank { fill: var(--accent-soft); }
+#map .face-ini { fill: var(--accent); font-weight: 700; font-size: 11px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+#map .badge { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
+#map .sel .badge { fill: var(--gold); }
+#map .leader { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; }
+#map .anchor { fill: var(--accent); }
+#map .face-pin image, #map .face-pin circle, #map .face-pin text, #map .face-pin line { pointer-events: none; }
+#map g[tabindex]:focus { outline: none; }
+#map g[tabindex]:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
+.views { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.views button { flex: none; }
+.views button { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 4px 12px; min-height: 36px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.views button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+#map .land, #map .inset, #map .face-ring, #map .leader, #map .badge { vector-effect: non-scaling-stroke; }
+#map .ghost { fill: var(--accent-soft); }
+.legend { margin: 0; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.legend .a::before, .legend .b::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.legend .a::before { background: var(--accent); } .legend .b::before { background: var(--dot); width: 6px; height: 6px; } 
+</style>
+  <header class="top">
+    <div>
+      <h1>Where are the Spokane E25s?</h1>
+      <p>UWSOM Spokane clerkship placements across the WWAMI region, block by block.</p>
+    </div>
+    <div style="display:grid;justify-items:end;gap:0"><span class="muted small" id="whoami"></span><button class="linkbtn" id="lockBtn">Sign out</button></div>
+  </header>
+
+  <div class="layout">
+    <section class="card mapcard" aria-label="Map">
+      <div class="blockhead">
+        <button class="iconbtn" id="prev" aria-label="Previous block">‹</button>
+        <h2 id="blockTitle">Spring 1<span class="sub" id="blockSub"></span></h2>
+        <button class="iconbtn" id="next" aria-label="Next block">›</button>
+      </div>
+      <div class="blocks" id="blockBtns" role="group" aria-label="Choose a block"></div>
+      <div class="views" id="views" role="group" aria-label="Map view"><button type="button" data-v="all" aria-pressed="true">Whole region</button><button type="button" data-v="wa" aria-pressed="false">Washington</button><button type="button" data-v="west" aria-pressed="false">Puget Sound</button><button type="button" data-v="id" aria-pressed="false">Idaho</button><button type="button" data-v="mt" aria-pressed="false">Montana</button><button type="button" data-v="wy" aria-pressed="false">Wyoming</button><button type="button" data-v="ak" aria-pressed="false">Alaska</button></div>
+      <svg id="map" viewBox="0 0 770 465" role="img" aria-label="Schematic map of Washington, Idaho, Montana, Wyoming and Alaska with clerkship towns"></svg>
+      <p class="legend"><span class="a">Classmates there (number = how many)</span><span class="b">WWAMI training town</span><span>Nearby towns share a pin, like Spokane and Medical Lake</span></p>
+    </section>
+
+<style>
+.panel { display: grid; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+.tab { background: none; border: 0; padding: 14px 6px 11px; font-weight: 600; font-size: 15px; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; min-height: 48px; }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.pane { padding: 16px; display: grid; gap: 14px; }
+.grouphead { font-size: 13px; font-weight: 700; color: var(--gold); margin: 6px 0 -6px; }
+details.town { border-top: 1px solid var(--line); }
+details.town summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 10px 0; min-height: 48px; }
+details.town summary::-webkit-details-marker { display: none; }
+details.town summary .tn { font-weight: 700; }
+details.town summary .tn::before { content: "▸"; display: inline-block; width: 1em; color: var(--muted); transition: transform .15s; }
+details.town[open] summary .tn::before { transform: rotate(90deg); }
+details.town summary .n { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.stack { display: flex; }
+.stack .av { width: 26px; height: 26px; font-size: 10px; border: 2px solid var(--surface); margin-left: -8px; }
+.stack .av:first-child { margin-left: 0; }
+.sitebtn { all: unset; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+.sitebtn:focus-visible { outline: 2px solid var(--accent); border-radius: 4px; }
+.sitebtn .n { font-size: 13px; color: var(--muted); font-weight: 400; }
+.people { list-style: none; margin: 0; padding: 0; display: grid; }
+.person { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px dashed var(--line); }
+.person:first-child { border-top: 0; }
+.av { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+.av.lg { width: 64px; height: 64px; font-size: 20px; }
+.nm { font-weight: 600; overflow-wrap: anywhere; }
+.meta { display: block; font-size: 14px; color: var(--muted); font-weight: 400; }
+.chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-right: 6px; }
+.phone { font-variant-numeric: tabular-nums; white-space: nowrap; user-select: all; }
+.empty { border: 1px dashed var(--land-line); border-radius: 12px; padding: 16px; display: grid; gap: 8px; background: var(--bg); }
+.empty p { margin: 0; }
+.sitecard { background: var(--gold-soft); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; }
+.sitecard .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.mate { display: grid; gap: 10px; padding: 14px 0; border-top: 1px solid var(--line); }
+.mate:first-of-type { border-top: 0; }
+.matehead { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; }
+.sched { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; font-size: 14px; margin: 0; }
+.sched dt { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sched dd { margin: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+</style>
+    <aside class="card panel">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tab-block" aria-selected="true">This block</button>
+        <button class="tab" role="tab" id="tab-class" aria-selected="false">Classmates</button>
+        <button class="tab" role="tab" id="tab-me" aria-selected="false">My info</button>
+      </div>
+      <div class="pane" id="pane-block"></div>
+      <div class="pane" id="pane-class" hidden></div>
+      <div class="pane" id="pane-me" hidden></div>
+    </aside>
+  </div>
+  <p class="muted small" style="margin:0;max-width:72ch">Only people signed in with a UW account can see this, and each person can edit only their own entry. Only share what you're comfortable having classmates see. The map is schematic; Alaska is an inset at its own scale.</p>
+</div>
+
+<style>
+.form { display: grid; gap: 14px; }
+.photo { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; }
+.blk { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.blk .lab { font-weight: 700; font-size: 15px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; }
+.blk .lab span { font-weight: 400; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.blk .two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px; }
+@media (max-width: 420px) { .blk .two { grid-template-columns: minmax(0, 1fr); } }
+.blk .half { display: grid; gap: 8px; padding-left: 10px; border-left: 3px solid var(--accent-soft); }
+.blk .hl { font-size: 13px; font-weight: 600; color: var(--muted); }
+.blk .check { font-size: 14px; }
+.near { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
+.near p { margin: 0; font-size: 15px; }
+</style>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ===== SETUP: paste your Firebase web app settings here (Project settings > Your apps) =====
+const firebaseConfig = {
+  apiKey: "AIzaSyBa3MK8GqNST1Ce5hgKisGax7QQVEdqPPI",
+  authDomain: "spokane-e25s.firebaseapp.com",
+  projectId: "spokane-e25s",
+  storageBucket: "spokane-e25s.firebasestorage.app",
+  messagingSenderId: "891169650492",
+  appId: "1:891169650492:web:0b8e4390ccc3575a31d039"
+};
+// ===== SETUP: UW emails that can remove other people's entries (must match firestore.rules) =====
+const ADMIN_EMAILS = ["cheld13@uw.edu"];
+</script>
+<script>
+{
+"use strict";
+// ---------- reference data ----------
+const BLOCKS = [["2027-03-29","2027-05-07"],["2027-05-10","2027-06-18"],["2027-06-28","2027-08-06"],["2027-08-09","2027-09-17"],["2027-09-20","2027-10-29"],["2027-11-01","2027-12-10"],["2028-01-03","2028-02-11"],["2028-02-14","2028-03-24"]];
+const NB = BLOCKS.length;
+function addDays(iso, n) { const d = parseDay(iso); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+const HALVES = BLOCKS.map(([s, e]) => [[s, addDays(s, 18)], [addDays(s, 21), e]]);
+const halfRange = (i, k) => fmt(HALVES[i][k][0]) + " – " + fmt(HALVES[i][k][1]);
+const BNAME = ["Spring 1","Spring 2","Summer 1","Summer 2","Autumn 1","Autumn 2","Winter 1","Winter 2"];
+const REGIONS = [["WW","Washington – West"],["EW","Washington – East"],["ID","Idaho"],["MT","Montana"],["WY","Wyoming"],["AK","Alaska"]];
+const REGION_NAME = Object.fromEntries(REGIONS);
+const SITES = [
+ ["anacortes","Anacortes","WW",48.512,-122.613],["auburn","Auburn","WW",47.307,-122.228],["bellevue","Bellevue","WW",47.61,-122.201],
+ ["bellingham","Bellingham","WW",48.75,-122.478],["bothell","Bothell","WW",47.76,-122.205],["bremerton","Bremerton","WW",47.567,-122.633],
+ ["buckley","Buckley","WW",47.163,-122.026],["centralia","Centralia","WW",46.716,-122.954],["chehalis","Chehalis","WW",46.662,-122.964],
+ ["desmoines","Des Moines","WW",47.402,-122.324],["edmonds","Edmonds","WW",47.811,-122.377],["everett","Everett","WW",47.979,-122.202],
+ ["everson","Everson","WW",48.92,-122.342],["ferndale","Ferndale","WW",48.847,-122.591],["forks","Forks","WW",47.95,-124.385],
+ ["kent","Kent","WW",47.381,-122.235],["kirkland","Kirkland","WW",47.681,-122.209],["laconnerconway","La Conner/Conway","WW",48.392,-122.496],
+ ["lakewood","Lakewood","WW",47.172,-122.518],["longview","Longview","WW",46.138,-122.938],["lopezisland","Lopez Island","WW",48.482,-122.882],
+ ["lynden","Lynden","WW",48.946,-122.452],["madigan","Madigan (JBLM)","WW",47.106,-122.548],["marysville","Marysville","WW",48.052,-122.177],
+ ["mercerisland","Mercer Island","WW",47.571,-122.222],["monroe","Monroe","WW",47.855,-121.971],["montesano","Montesano","WW",46.981,-123.603],
+ ["mountvernon","Mount Vernon","WW",48.421,-122.334],["olympia","Olympia","WW",47.037,-122.9],["portangeles","Port Angeles","WW",48.118,-123.43],
+ ["porttownsend","Port Townsend","WW",48.117,-122.76],["poulsbo","Poulsbo","WW",47.736,-122.646],["puyallup","Puyallup","WW",47.185,-122.293],
+ ["redmond","Redmond","WW",47.674,-122.121],["renton","Renton","WW",47.483,-122.217],["rochester","Rochester","WW",46.822,-123.096],
+ ["seattle","Seattle","WW",47.606,-122.332],["sequim","Sequim","WW",48.08,-123.102],["shoreline","Shoreline","WW",47.756,-122.341],
+ ["snoqualmie","Snoqualmie","WW",47.529,-121.826],["spanaway","Spanaway","WW",47.104,-122.435],["tacoma","Tacoma","WW",47.253,-122.444],
+ ["tukwila","Tukwila","WW",47.474,-122.261],["tulalip","Tulalip","WW",48.068,-122.292],["tumwater","Tumwater","WW",47.007,-122.909],
+ ["vancouverwa","Vancouver","WW",45.639,-122.661],["westport","Westport","WW",46.89,-124.104],["whitesalmon","White Salmon","WW",45.728,-121.486],
+ ["yelm","Yelm","WW",46.942,-122.606],["brewster","Brewster","EW",48.096,-119.78],["chelan","Chelan","EW",47.84,-120.016],
+ ["cheney","Cheney","EW",47.487,-117.576],["chewelah","Chewelah","EW",48.276,-117.715],["clarkston","Clarkston","EW",46.416,-117.046],
+ ["cleelum","Cle Elum","EW",47.195,-120.939],["colfax","Colfax","EW",46.88,-117.364],["colville","Colville","EW",48.547,-117.905],
+ ["davenport","Davenport","EW",47.654,-118.15],["deerpark","Deer Park","EW",47.954,-117.477],["ellensburg","Ellensburg","EW",46.996,-120.548],
+ ["ephrata","Ephrata","EW",47.318,-119.553],["goldendale","Goldendale","EW",45.821,-120.822],["grandcoulee","Grand Coulee","EW",47.94,-119.0],
+ ["kettlefalls","Kettle Falls","EW",48.611,-118.056],["leavenworth","Leavenworth","EW",47.596,-120.661],["medicallake","Medical Lake","EW",47.573,-117.682],
+ ["moseslake","Moses Lake","EW",47.13,-119.278],["newport","Newport","EW",48.18,-117.043],["ninemilefalls","Nine Mile Falls","EW",47.776,-117.546],
+ ["okanogan","Okanogan","EW",48.361,-119.583],["omak","Omak","EW",48.411,-119.528],["othello","Othello","EW",46.826,-119.176],
+ ["pomeroy","Pomeroy","EW",46.475,-117.603],["pullman","Pullman","EW",46.731,-117.18],["republic","Republic","EW",48.648,-118.738],
+ ["ritzville","Ritzville","EW",47.127,-118.38],["spokane","Spokane","EW",47.659,-117.426],["tonasket","Tonasket","EW",48.705,-119.44],
+ ["toppenish","Toppenish","EW",46.377,-120.309],["tricities","Tri-Cities","EW",46.23,-119.17],["waitsburg","Waitsburg","EW",46.27,-118.153],
+ ["wenatchee","Wenatchee","EW",47.423,-120.31],["yakima","Yakima","EW",46.602,-120.506],["americanfalls","American Falls","ID",42.786,-112.854],
+ ["arco","Arco","ID",43.636,-113.3],["blackfoot","Blackfoot","ID",43.19,-112.345],["boise","Boise","ID",43.615,-116.202],
+ ["bonnersferry","Bonners Ferry","ID",48.691,-116.316],["buhl","Buhl","ID",42.599,-114.759],["burley","Burley","ID",42.536,-113.792],
+ ["caldwell","Caldwell","ID",43.663,-116.687],["cascade","Cascade","ID",44.516,-116.042],["challis","Challis","ID",44.505,-114.232],
+ ["cda","Coeur d'Alene","ID",47.678,-116.78],["cottonwood","Cottonwood","ID",46.051,-116.35],["driggs","Driggs","ID",43.723,-111.111],
+ ["emmett","Emmett","ID",43.874,-116.5],["fruitland","Fruitland","ID",44.008,-116.916],["gardenvalley","Garden Valley","ID",44.105,-115.95],
+ ["glennsferry","Glenns Ferry","ID",42.955,-115.301],["gooding","Gooding","ID",42.939,-114.713],["grangeville","Grangeville","ID",45.927,-116.122],
+ ["hailey","Hailey","ID",43.52,-114.315],["horseshoebend","Horseshoe Bend","ID",43.915,-116.198],["idahofalls","Idaho Falls","ID",43.492,-112.034],
+ ["jerome","Jerome","ID",42.724,-114.519],["kellogg","Kellogg","ID",47.538,-116.119],["ketchum","Ketchum","ID",43.68,-114.364],
+ ["kuna","Kuna","ID",43.492,-116.42],["lewiston","Lewiston","ID",46.417,-117.017],["maladcity","Malad City","ID",42.192,-112.25],
+ ["mccall","McCall","ID",44.911,-116.098],["meridian","Meridian","ID",43.612,-116.391],["montpelier","Montpelier","ID",42.322,-111.298],
+ ["moscow","Moscow","ID",46.732,-117.0],["mountainhome","Mountain Home","ID",43.133,-115.691],["nampa","Nampa","ID",43.54,-116.563],
+ ["orofino","Orofino","ID",46.479,-116.255],["payette","Payette","ID",44.078,-116.934],["plummer","Plummer","ID",47.335,-116.888],
+ ["pocatello","Pocatello","ID",42.871,-112.446],["ponderay","Ponderay","ID",48.305,-116.534],["postfalls","Post Falls","ID",47.718,-116.952],
+ ["preston","Preston","ID",42.096,-111.877],["rathdrum","Rathdrum","ID",47.812,-116.896],["rexburg","Rexburg","ID",43.826,-111.79],
+ ["rupert","Rupert","ID",42.619,-113.677],["salmon","Salmon","ID",45.176,-113.896],["sandpoint","Sandpoint","ID",48.277,-116.553],
+ ["shoshone","Shoshone","ID",42.937,-114.406],["stmaries","St. Maries","ID",47.314,-116.563],["sunvalley","Sun Valley","ID",43.697,-114.351],
+ ["twinfalls","Twin Falls","ID",42.563,-114.461],["weiser","Weiser","ID",44.251,-116.969],["anaconda","Anaconda","MT",46.128,-112.942],
+ ["bigsky","Big Sky","MT",45.284,-111.368],["bigtimber","Big Timber","MT",45.834,-109.955],["billings","Billings","MT",45.783,-108.5],
+ ["bozeman","Bozeman","MT",45.677,-111.043],["browning","Browning","MT",48.557,-113.013],["butte","Butte","MT",46.004,-112.535],
+ ["columbus","Columbus","MT",45.637,-109.252],["conrad","Conrad","MT",48.172,-111.946],["cutbank","Cut Bank","MT",48.633,-112.326],
+ ["deerlodge","Deer Lodge","MT",46.396,-112.73],["dillon","Dillon","MT",45.216,-112.637],["ennis","Ennis","MT",45.349,-111.732],
+ ["eureka","Eureka","MT",48.88,-115.054],["glasgow","Glasgow","MT",48.197,-106.636],["greatfalls","Great Falls","MT",47.5,-111.3],
+ ["hamilton","Hamilton","MT",46.247,-114.16],["hardin","Hardin","MT",45.732,-107.612],["havre","Havre","MT",48.55,-109.684],
+ ["helena","Helena","MT",46.589,-112.039],["kalispell","Kalispell","MT",48.196,-114.312],["lewistown","Lewistown","MT",47.062,-109.428],
+ ["libby","Libby","MT",48.388,-115.556],["livingston","Livingston","MT",45.662,-110.561],["malta","Malta","MT",48.36,-107.874],
+ ["milescity","Miles City","MT",46.408,-105.84],["missoula","Missoula","MT",46.872,-113.994],["plains","Plains","MT",47.46,-114.883],
+ ["redlodge","Red Lodge","MT",45.186,-109.247],["polson","Ronan/Polson","MT",47.6,-114.13],["roundup","Roundup","MT",46.445,-108.542],
+ ["seeleylake","Seeley Lake","MT",47.179,-113.485],["shelby","Shelby","MT",48.505,-111.857],["sheridan","Sheridan","MT",45.458,-112.197],
+ ["sidney","Sidney","MT",47.717,-104.156],["stignatius","St. Ignatius","MT",47.319,-114.094],["stevensville","Stevensville","MT",46.51,-114.093],
+ ["whitefish","Whitefish","MT",48.411,-114.338],["whitehall","Whitehall","MT",45.871,-112.098],["arapahoe","Arapahoe","WY",42.973,-108.491],
+ ["buffalo","Buffalo","WY",44.348,-106.699],["casper","Casper","WY",42.867,-106.313],["cheyenne","Cheyenne","WY",41.14,-104.82],
+ ["cody","Cody","WY",44.526,-109.056],["douglas","Douglas","WY",42.759,-105.382],["evanston","Evanston","WY",41.268,-110.963],
+ ["fortwashakie","Fort Washakie","WY",43.005,-108.882],["gillette","Gillette","WY",44.291,-105.502],["jackson","Jackson","WY",43.48,-110.762],
+ ["lander","Lander","WY",42.833,-108.731],["laramie","Laramie","WY",41.311,-105.591],["lusk","Lusk","WY",42.762,-104.452],
+ ["mammothhotsprings","Mammoth Hot Springs","WY",44.977,-110.702],["newcastle","Newcastle","WY",43.855,-104.205],["powell","Powell","WY",44.754,-108.757],
+ ["rawlins","Rawlins","WY",41.791,-107.239],["rocksprings","Rock Springs","WY",41.587,-109.203],["saratoga","Saratoga","WY",41.455,-106.806],
+ ["sheridanwy","Sheridan","WY",44.797,-106.956],["sundance","Sundance","WY",44.406,-104.376],["thayne","Thayne","WY",42.919,-111.002],
+ ["thermopolis","Thermopolis","WY",43.646,-108.212],["torrington","Torrington","WY",42.062,-104.184],["wheatland","Wheatland","WY",42.054,-104.953],
+ ["anchorage","Anchorage","AK",61.218,-149.9],["bethel","Bethel","AK",60.792,-161.756],["cordova","Cordova","AK",60.543,-145.758],
+ ["deltajunction","Delta Junction","AK",64.038,-145.733],["dillingham","Dillingham","AK",59.04,-158.457],["eagleriver","Eagle River","AK",61.321,-149.568],
+ ["fairbanks","Fairbanks","AK",64.838,-147.716],["haines","Haines","AK",59.236,-135.445],["homer","Homer","AK",59.643,-151.548],
+ ["juneau","Juneau","AK",58.302,-134.42],["ketchikan","Ketchikan","AK",55.342,-131.646],["kodiak","Kodiak","AK",57.79,-152.407],
+ ["kotzebue","Kotzebue","AK",66.898,-162.597],["metlakatla","Metlakatla","AK",55.129,-131.572],["naknek","Naknek","AK",58.728,-157.014],
+ ["nome","Nome","AK",64.501,-165.406],["petersburg","Petersburg","AK",56.812,-132.956],["princeofwalesisland","Prince of Wales Island","AK",55.476,-133.148],
+ ["seward","Seward","AK",60.104,-149.443],["sitka","Sitka","AK",57.053,-135.33],["soldotna","Soldotna","AK",60.487,-151.058],
+ ["utqiagvik","Utqiagvik","AK",71.29,-156.789],["valdez","Valdez","AK",61.131,-146.348],["wasilla","Wasilla (Mat-Su)","AK",61.581,-149.439]
+].map(([id, name, region, lat, lon]) => ({ id, name, region, lat, lon }));
+const BYID = Object.fromEntries(SITES.map(s => [s.id, s]));
+const SPECIAL = { tbd: "Unassigned / TBD", other: "Other site (not listed)" };
+const ROTS = [["IM","Internal Medicine"],["SURG","Surgery"],["PEDS","Pediatrics"],["OB","OB-GYN"],["PSYCH","Psychiatry"],["FM","Family Medicine"],
+  ["NEURO","Neurology"],["EM","Emergency Medicine"],["WRITE","WRITE (longitudinal)"],["ELEC","Elective"],["OFF","Break / off block"],["OTHER","Other"]];
+const ROT_NAME = Object.fromEntries(ROTS);
+const PLACES = {
+  seattle: ["Harborview (HMC)","UWMC – Montlake","UWMC – Northwest","VA Puget Sound","Seattle Children's","Swedish First Hill","Virginia Mason"],
+  spokane: ["Providence Sacred Heart","Providence Holy Family","MultiCare Deaconess","MultiCare Valley","Mann-Grandstaff VA"],
+  tacoma: ["MultiCare Tacoma General","St. Joseph Medical Center","Mary Bridge Children's"],
+  madigan: ["Madigan Army Medical Center"],
+  boise: ["St. Luke's Boise","Saint Alphonsus","Boise VA"],
+  wenatchee: ["Confluence Health – Wenatchee Valley Hospital","Confluence Health – Central Washington Hospital"],
+  kalispell: ["Logan Health"], sheridanwy: ["Sheridan VA Medical Center"],
+  billings: ["Billings Clinic","St. Vincent Healthcare"], missoula: ["Providence St. Patrick","Community Medical Center"],
+  anchorage: ["Alaska Native Medical Center","Providence Alaska Medical Center","Alaska Regional"]
+};
+const siteName = id => BYID[id] ? BYID[id].name : (SPECIAL[id] || "");
+
+const SHAPES = {
+  WA: [[-124.73,48.38],[-123.9,48.17],[-123.1,48.12],[-122.75,48.05],[-122.85,47.65],[-122.95,47.1],[-122.55,47.3],[-122.4,47.65],[-122.3,48.0],[-122.55,48.45],[-122.48,48.75],[-122.75,49.0],[-117.03,49.0],[-117.03,46.42],[-116.92,46.0],[-118.98,46.0],[-119.25,45.93],[-120.65,45.7],[-121.5,45.7],[-122.25,45.55],[-122.76,45.65],[-122.9,46.1],[-123.4,46.2],[-124.05,46.27],[-124.1,46.9],[-124.25,47.4],[-124.6,47.9]],
+  ID: [[-117.03,49],[-116.05,49],[-116.05,48.0],[-115.7,47.6],[-115.3,47.3],[-114.6,46.9],[-114.35,46.65],[-114.5,45.7],[-113.8,45.55],[-113.45,44.9],[-112.4,44.4],[-111.5,44.55],[-111.05,44.48],[-111.05,42],[-117.03,42],[-117.03,43.65],[-117.2,44.3],[-116.85,45.0],[-116.5,45.6],[-116.92,46.0],[-117.03,46.42]],
+  MT: [[-116.05,49],[-104.05,49],[-104.05,45],[-111.05,45],[-111.05,44.48],[-111.5,44.55],[-112.4,44.4],[-113.45,44.9],[-113.8,45.55],[-114.5,45.7],[-114.35,46.65],[-114.6,46.9],[-115.3,47.3],[-115.7,47.6],[-116.05,48.0]],
+  WY: [[-111.05,45],[-104.05,45],[-104.05,41],[-111.05,41]],
+  AK: [[-141,69.65],[-145,70.1],[-148.5,70.3],[-152,70.8],[-156.8,71.3],[-160,70.6],[-163.5,69.2],[-166,68.3],[-163.8,67.2],[-165.5,66.5],[-168,65.6],[-166,64.6],[-163,64.6],[-161,64.2],[-161,63.5],[-164.6,63.1],[-165.2,62.2],[-165.6,61.1],[-163.5,60.2],[-162,59.7],[-161.8,58.7],[-158.8,58.5],[-157,58.8],[-158.6,56.7],[-161,55.9],[-164,54.9],[-163,54.7],[-160,55.6],[-157,56.6],[-155,57.6],[-153.8,58.6],[-152.2,59.5],[-151.7,60.6],[-150,61.2],[-148.5,60.8],[-147,60.8],[-145,60.4],[-143,60.05],[-140.5,59.8],[-138.5,59.0],[-136.5,58.2],[-135.5,57.3],[-134.5,56.3],[-133.5,55.5],[-131.5,54.8],[-130.4,55.1],[-130.1,56.1],[-132.0,57.0],[-133.5,58.4],[-135.0,59.4],[-137.5,59.0],[-139.1,60.3],[-141,60.3]]
+};
+const LABELS = { WASHINGTON: [-120.5, 46.45], IDAHO: [-115.4, 44.0], MONTANA: [-106.9, 47.3], WYOMING: [-107.6, 42.1] };
+function proj(lon, lat, ak) {
+  if (ak) return [24 + (lon + 169) * 5.448, 238 + (71.5 - lat) * 12];
+  return [20 + (lon + 125) * 34.75, 20 + (49.5 - lat) * 50];
+}
+const siteXY = s => proj(s.lon, s.lat, s.region === "AK");
+
+// ---------- small helpers ----------
+const $ = id => document.getElementById(id);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "text") el.textContent = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid != null) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return el;
+}
+const SVGNS = "http://www.w3.org/2000/svg";
+function sv(tag, attrs, text) { const el = document.createElementNS(SVGNS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); if (text != null) el.textContent = text; return el; }
+function parseDay(iso) { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); }
+const fmt = (iso, opts) => parseDay(iso).toLocaleDateString(undefined, opts || { month: "short", day: "numeric" });
+const blockRange = b => fmt(BLOCKS[b][0]) + " – " + fmt(BLOCKS[b][1], { month: "short", day: "numeric", year: "numeric" });
+function todayISO() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function miles(a, b) {
+  const R = 3958.8, r = x => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon);
+  const q = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(q));
+}
+function initials(n) { return (n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "?"; }
+function avatar(p, lg) {
+  if (p.photo) return h("img", { class: "av" + (lg ? " lg" : ""), src: p.photo, alt: "" });
+  return h("span", { class: "av" + (lg ? " lg" : ""), "aria-hidden": "true", text: initials(p.name) });
+}
+function copyBtn(text) {
+  const b = h("button", { class: "linkbtn", text: "Copy" });
+  b.addEventListener("click", () => {
+    const done = () => { b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 1500); };
+    try { navigator.clipboard.writeText(text).then(done, () => { b.textContent = "Select it"; }); } catch (_) { b.textContent = "Select it"; }
+  });
+  return b;
+}
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (_) {} }
+};
+
+// ---------- Firebase (sign-in and shared data) ----------
+const fbReady = typeof firebase !== "undefined" && firebaseConfig && firebaseConfig.apiKey && !/^PASTE/.test(firebaseConfig.apiKey);
+let auth = null, fdb = null;
+if (fbReady) { firebase.initializeApp(firebaseConfig); auth = firebase.auth(); fdb = firebase.firestore(); }
+const isUW = email => /@uw\.edu$/i.test(email || "");
+
+// ---------- state ----------
+let db = null, myId = null, myEmail = "", isOwner = false, unsub = null;
+let people = [];
+let selBlock = 0, selSites = null, tab = "block", classQuery = "";
+let draft = null, dirty = false, saving = false, statusMsg = "", statusKind = "", removing = null;
+
+function cleanHalf(b) {
+  b = b && typeof b === "object" ? b : {};
+  return { site: BYID[b.site] || SPECIAL[b.site] ? b.site : "", rot: ROT_NAME[b.rot] ? b.rot : "", place: typeof b.place === "string" ? b.place.trim().slice(0, 80) : "" };
+}
+// the one or two placements a person has in block i
+function partsOf(blk, i) {
+  if (!blk.split) return [Object.assign({}, blk, { when: "", half: -1 })];
+  return [Object.assign({}, blk, { when: halfRange(i, 0), half: 0 }), Object.assign({}, blk.b2, { when: halfRange(i, 1), half: 1 })];
+}
+function cleanPerson(id, d) {
+  const str = (v, n) => typeof v === "string" ? v.trim().slice(0, n) : "";
+  const photo = typeof d.photo === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d.photo) && d.photo.length < 200000 ? d.photo : "";
+  const blocks = [];
+  for (let i = 0; i < NB; i++) {
+    const b = Array.isArray(d.blocks) && d.blocks[i] && typeof d.blocks[i] === "object" ? d.blocks[i] : {};
+    blocks.push(Object.assign(cleanHalf(b), { split: d.tw === true && b.split === true, b2: cleanHalf(b.b2) }));
+  }
+  return { id, name: str(d.name, 60) || "Unnamed classmate", phone: str(d.phone, 30), photo, tw: d.tw === true, blocks };
+}
+
+// ---------- sign-in gate ----------
+function gate(...kids) { const g = $("gate-body"); g.textContent = ""; g.append(...kids); }
+function showGateMessage(msg) { gate(h("p", { class: "muted", text: msg })); }
+function showSignIn(err) {
+  const st = h("p", { class: "status err", role: "status", text: err || "" });
+  const btn = h("button", { class: "btn", type: "button", text: "Sign in with your UW Google account" });
+  btn.addEventListener("click", async () => {
+    btn.disabled = true; st.textContent = "";
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ hd: "uw.edu", prompt: "select_account" });
+    try { await auth.signInWithPopup(provider); }
+    catch (e) {
+      if (e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")) { auth.signInWithRedirect(provider); return; }
+      btn.disabled = false;
+      if (e && e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") st.textContent = "Sign-in didn't finish. Try again, and pick your NetID@uw.edu account.";
+    }
+  });
+  gate(h("p", { class: "muted", text: "This map is for the UWSOM Spokane E25 class. Sign in with your UW Google account (your NetID@uw.edu) to see where everyone is rotating and add your own schedule." }),
+    btn, st,
+    h("p", { class: "muted small", text: "Haven't used UW Google before? Activate it first on the Manage UW Google page, then come back." }));
+}
+function showWrongAccount(email) {
+  const out = h("button", { class: "btn ghost", type: "button", text: "Sign out and try again", onclick: () => auth.signOut() });
+  gate(h("p", { text: "You're signed in as " + email + ", which isn't a UW account." }),
+    h("p", { class: "muted", text: "Sign out, then sign in with your NetID@uw.edu Google account." }), out);
+}
+function leaveApp() {
+  if (unsub) { unsub(); unsub = null; }
+  people = []; draft = null; dirty = false; myId = null; isOwner = false;
+  $("app").hidden = true; $("gate").hidden = false;
+}
+$("lockBtn").addEventListener("click", () => auth && auth.signOut());
+
+// ---------- app ----------
+function enterApp() {
+  $("gate").hidden = true; $("app").hidden = false;
+  $("whoami").textContent = "Signed in as " + myEmail;
+  const t = todayISO();
+  const cur = BLOCKS.findIndex(b => b[1] >= t);
+  selBlock = cur < 0 ? NB - 1 : cur;
+  renderAll();
+  if (unsub) unsub();
+  unsub = db.collection("people").onSnapshot(snap => {
+    people = snap.docs.filter(d => d.exists).map(d => cleanPerson(d.id, d.data() || {})).sort((a, b) => a.name.localeCompare(b.name));
+    if (!dirty) draft = null;
+    renderAll();
+  }, err => {
+    $("pane-block").textContent = "";
+    $("pane-block").append(h("p", { class: "muted", text: err && err.code === "permission-denied"
+      ? "Your account doesn't have access to the class list. Make sure you're signed in with your NetID@uw.edu account."
+      : "Classmates couldn't load. Reload the page to try again." }));
+  });
+}
+
+function entriesFor(b) {
+  const out = [];
+  for (const p of people) for (const x of partsOf(p.blocks[b], b)) if (x.site) out.push({ p, x });
+  return out;
+}
+
+// block bar
+function renderBlockBar() {
+  const bar = $("blockBtns"); bar.textContent = "";
+  for (let i = 0; i < NB; i++) {
+    bar.append(h("button", { "aria-pressed": String(i === selBlock), onclick: () => goBlock(i) }, h("b", { text: BNAME[i] }), fmt(BLOCKS[i][0])));
+  }
+  const e = entriesFor(selBlock).filter(x => BYID[x.x.site]);
+  const n = new Set(e.map(x => x.p.id)).size, towns = new Set(e.map(x => x.x.site)).size;
+  $("blockTitle").firstChild.nodeValue = BNAME[selBlock];
+  $("blockSub").textContent = blockRange(selBlock) + " · " + (n ? n + " classmate" + (n > 1 ? "s" : "") + " in " + towns + " town" + (towns > 1 ? "s" : "") : "no one placed yet");
+  $("prev").disabled = selBlock === 0; $("next").disabled = selBlock === NB - 1;
+  const btn = bar.children[selBlock]; if (btn && btn.scrollIntoView) btn.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+function goBlock(i) { selBlock = i; selSites = null; renderAll(); }
+for (const b of document.querySelectorAll("#views button")) b.addEventListener("click", () => setView(b.dataset.v));
+$("prev").addEventListener("click", () => selBlock > 0 && goBlock(selBlock - 1));
+$("next").addEventListener("click", () => selBlock < NB - 1 && goBlock(selBlock + 1));
+
+// map
+const mapEl = $("map");
+(function drawBase() {
+  mapEl.append(sv("rect", { class: "inset", x: 14, y: 228, width: 238, height: 226, rx: 8 }));
+  for (const st in SHAPES) {
+    const ak = st === "AK";
+    mapEl.append(sv("path", { class: "land", d: SHAPES[st].map((p, i) => { const [x, y] = proj(p[0], p[1], ak); return (i ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1); }).join("") + "Z" }));
+  }
+  for (const n in LABELS) { const [x, y] = proj(LABELS[n][0], LABELS[n][1], false); mapEl.append(sv("text", { class: "stlabel", x, y, "text-anchor": "middle" }, n)); }
+  { const [x, y] = proj(-153, 67.9, true); mapEl.append(sv("text", { class: "stlabel", x, y, "text-anchor": "middle" }, "ALASKA")); }
+  const defs = sv("defs", {}), cp = sv("clipPath", { id: "faceclip", clipPathUnits: "objectBoundingBox" });
+  cp.append(sv("circle", { cx: 0.5, cy: 0.5, r: 0.5 })); defs.append(cp); mapEl.prepend(defs);
+  mapEl.append(sv("g", { id: "pins" }));
+})();
+// Towns close enough to share one pin. Everything else gets its own pin.
+const AREAS = [
+  ["Spokane area", ["spokane", "medicallake", "cheney", "ninemilefalls", "deerpark"]],
+  ["Coeur d'Alene area", ["cda", "postfalls", "rathdrum"]],
+  ["Seattle area", ["seattle", "kirkland", "redmond", "renton", "kent", "desmoines", "bellevue", "bothell", "mercerisland", "shoreline", "tukwila", "edmonds", "auburn"]],
+  ["Tacoma area", ["tacoma", "puyallup", "madigan", "lakewood", "spanaway"]],
+  ["Olympia area", ["olympia", "tumwater"]],
+  ["Everett area", ["everett", "marysville", "tulalip"]],
+  ["Skagit area", ["mountvernon", "laconnerconway"]],
+  ["Bellingham area", ["bellingham", "ferndale", "lynden", "everson"]],
+  ["Centralia–Chehalis", ["centralia", "chehalis"]],
+  ["Omak–Okanogan", ["omak", "okanogan"]],
+  ["Pullman–Moscow", ["pullman", "moscow"]],
+  ["Lewiston–Clarkston", ["lewiston", "clarkston"]],
+  ["Sandpoint area", ["sandpoint", "ponderay"]],
+  ["Boise area", ["boise", "meridian", "nampa", "caldwell", "kuna"]],
+  ["Payette–Fruitland", ["payette", "fruitland"]],
+  ["Wood River Valley", ["hailey", "ketchum", "sunvalley"]],
+  ["Twin Falls area", ["twinfalls", "jerome", "buhl"]],
+  ["Burley–Rupert", ["burley", "rupert"]],
+  ["Kalispell–Whitefish", ["kalispell", "whitefish"]],
+  ["Ketchikan area", ["ketchikan", "metlakatla"]],
+  ["Anchorage area", ["anchorage", "eagleriver"]]
+];
+const AREA_OF = {};
+for (const [name, ids] of AREAS) for (const id of ids) AREA_OF[id] = { name, ids };
+const areaIds = id => AREA_OF[id] ? AREA_OF[id].ids : [id];
+const areaName = id => AREA_OF[id] ? AREA_OF[id].name : BYID[id].name;
+const FACE = 16;
+// map views: the whole region, or zoomed in on the crowded Puget Sound corner
+const VIEWS = { all: [0, 0, 770, 465], wa: [7, 35, 315, 190], west: [14, 36, 236, 142.5], id: [77, 30, 629, 380], mt: [302, 24, 450, 272], wy: [436, 225, 381, 230], ak: [-54, 228, 374, 226] };
+let view = "all";
+function setView(v) {
+  view = v;
+  mapEl.setAttribute("viewBox", VIEWS[v].join(" "));
+  for (const b of document.querySelectorAll("#views button")) b.setAttribute("aria-pressed", String(b.dataset.v === v));
+  renderMap();
+}
+const fs = (el, px) => { el.style.fontSize = px + "px"; return el; };
+function renderMap() {
+  const g = $("pins"); g.textContent = "";
+  const [vx, vy, vw, vh] = VIEWS[view], k = vw / 770, F = FACE * k;
+  for (const el of mapEl.querySelectorAll(".stlabel")) el.style.fontSize = 26 * k + "px";
+  for (const el of mapEl.querySelectorAll(".insetlabel")) el.style.fontSize = 11 * k + "px";
+  const sel = new Set(selSites || []);
+  const groups = new Map();
+  for (const e of entriesFor(selBlock)) {
+    if (!BYID[e.x.site]) continue;
+    const ids = areaIds(e.x.site), key = ids[0];
+    if (!groups.has(key)) { const [x, y] = siteXY(BYID[key]); groups.set(key, { key, ids, name: areaName(key), x0: x, y0: y, people: [] }); }
+    const gp = groups.get(key).people; if (!gp.includes(e.p)) gp.push(e.p);
+  }
+  for (const s of SITES) {
+    if (groups.has(areaIds(s.id)[0])) continue;
+    const [x, y] = siteXY(s);
+    const grp = sv("g", { tabindex: 0, role: "button", "aria-label": s.name + ": no one this block" });
+    grp.append(sv("title", {}, s.name), sv("circle", { class: "dot", cx: x, cy: y, r: 2.6 * k }), sv("circle", { class: "hit", cx: x, cy: y, r: 8 * k }));
+    bindPick(grp, areaIds(s.id)); g.append(grp);
+  }
+  // one face per pin (stacked look when several), then nudge overlapping pins apart
+  const nodes = [...groups.values()].map(c => {
+    c.people.sort((a, b) => (b.photo ? 1 : 0) - (a.photo ? 1 : 0) || a.name.localeCompare(b.name));
+    return Object.assign(c, { x: c.x0, y: c.y0, rad: F + 4 * k });
+  });
+  for (let it = 0; it < 120; it++) {
+    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+      const a = nodes[i], b = nodes[j];
+      let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+      const min = a.rad + b.rad;
+      if (d >= min) continue;
+      if (d < 0.01) { dx = 1; dy = 0; d = 1; }
+      const push = (min - d) / 2;
+      a.x -= dx / d * push; a.y -= dy / d * push; b.x += dx / d * push; b.y += dy / d * push;
+    }
+    for (const n of nodes) { n.x += (n.x0 - n.x) * 0.04; n.y += (n.y0 - n.y) * 0.04; }
+  }
+  const labelled = new Set(view === "all" ? nodes.slice().sort((a, b) => b.people.length - a.people.length).slice(0, 6).map(n => n.key) : nodes.filter(n => n.x > vx && n.x < vx + vw && n.y > vy && n.y < vy + vh).map(n => n.key));
+  for (const c of nodes) {
+    const n = c.people.length, isSel = c.ids.some(id => sel.has(id)), p = c.people[0];
+    const grp = sv("g", { class: "face-pin" + (isSel ? " sel" : ""), tabindex: 0, role: "button", "aria-label": c.name + ": " + n + " classmate" + (n > 1 ? "s" : "") });
+    grp.append(sv("title", {}, c.name + " · " + c.people.map(q => q.name).join(", ")));
+    if (Math.hypot(c.x - c.x0, c.y - c.y0) > 4 * k) grp.append(sv("line", { class: "leader", x1: c.x0, y1: c.y0, x2: c.x, y2: c.y }), sv("circle", { class: "anchor", cx: c.x0, cy: c.y0, r: 2.6 * k }));
+    grp.append(sv("circle", { class: "hit", cx: c.x, cy: c.y, r: c.rad }));
+    if (n > 2) grp.append(sv("circle", { class: "face-ring ghost", cx: c.x + 5 * k, cy: c.y - 3 * k, r: F + 1.5 * k }));
+    if (n > 1) grp.append(sv("circle", { class: "face-ring ghost", cx: c.x + 2.5 * k, cy: c.y - 1.5 * k, r: F + 1.5 * k }));
+    grp.append(sv("circle", { class: "face-ring", cx: c.x, cy: c.y, r: F + 1.5 * k }));
+    if (p.photo) {
+      const img = sv("image", { x: c.x - F, y: c.y - F, width: 2 * F, height: 2 * F, "clip-path": "url(#faceclip)", preserveAspectRatio: "xMidYMid slice" });
+      img.setAttribute("href", p.photo); grp.append(img);
+    } else grp.append(sv("circle", { class: "face-blank", cx: c.x, cy: c.y, r: F }), fs(sv("text", { class: "face-ini", x: c.x, y: c.y }, initials(p.name)), 11 * k));
+    if (n > 1) {
+      const bx = c.x + F * 0.8, by = c.y - F * 0.8;
+      grp.append(sv("circle", { class: "badge", cx: bx, cy: by, r: 8.5 * k }), fs(sv("text", { class: "num", x: bx, y: by }, n), 10 * k));
+    }
+    bindPick(grp, c.ids); g.append(grp);
+  }
+  // labels last so no pin covers them
+  for (const c of nodes) if (labelled.has(c.key) || c.ids.some(id => sel.has(id))) {
+    const lb = fs(sv("text", { class: "sitelabel", x: c.x + F + 5 * k, y: c.y + 4 * k }, c.name), 12 * k);
+    lb.style.strokeWidth = 3 * k + "px"; g.append(lb);
+  }
+}
+function bindPick(el, ids) {
+  const go = () => { selSites = selSites && selSites.join() === ids.join() ? null : ids; setTab("block"); renderMap(); renderBlockPane(); };
+  el.addEventListener("click", go);
+  el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+}
+
+// panel: this block
+function personRow(p, x, metaText) {
+  return h("li", { class: "person" }, avatar(p),
+    h("span", { class: "nm" }, p.name,
+      h("span", { class: "meta" }, x.rot ? h("span", { class: "chip", text: ROT_NAME[x.rot] }) : null, [x.place, x.when, metaText].filter(Boolean).join(" · "))),
+    p.phone ? h("span", { style: "text-align:right" }, h("span", { class: "phone small", text: p.phone }), h("br"), copyBtn(p.phone)) : h("span"));
+}
+function renderBlockPane() {
+  const pane = $("pane-block"); pane.textContent = "";
+  const entries = entriesFor(selBlock);
+  if (selSites) {
+    const here = entries.filter(e => selSites.includes(e.x.site));
+    const anchor = BYID[selSites[0]];
+    const near = entries.filter(e => BYID[e.x.site] && !selSites.includes(e.x.site) && miles(anchor, BYID[e.x.site]) <= 75);
+    pane.append(h("div", { class: "sitecard" },
+      h("div", { class: "row" }, h("h3", { text: areaName(selSites[0]) }), h("button", { class: "linkbtn", text: "Show all", onclick: () => { selSites = null; renderMap(); renderBlockPane(); } })),
+      here.length ? h("ul", { class: "people" }, here.map(e => personRow(e.p, e.x, selSites.length > 1 ? BYID[e.x.site].name : ""))) : h("p", { class: "muted small", text: "No one is here in " + BNAME[selBlock] + "." })));
+    if (near.length) pane.append(h("div", { class: "grouphead", text: "Within 75 miles" }),
+      h("ul", { class: "people" }, near.map(e => personRow(e.p, e.x, BYID[e.x.site].name + " · " + Math.round(miles(anchor, BYID[e.x.site])) + " mi"))));
+    return;
+  }
+  if (!entries.length) {
+    pane.append(h("div", { class: "empty" },
+      h("h3", { text: people.length ? "No one placed in " + BNAME[selBlock] + " yet" : "No one has added their schedule yet" }),
+      h("p", { class: "muted", text: people.length ? "Try another block, or nudge the group chat." : "Add your photo, number and blocks, and your pin shows up for the whole class." }),
+      h("div", {}, h("button", { class: "btn", text: "Add my schedule", onclick: () => setTab("me") }))));
+    return;
+  }
+  const by = {};
+  for (const e of entries) (by[e.x.site] = by[e.x.site] || []).push(e);
+  for (const [rc, rn] of REGIONS) {
+    const sites = SITES.filter(s => s.region === rc && by[s.id]);
+    if (!sites.length) continue;
+    pane.append(h("div", { class: "grouphead", text: rn }));
+    for (const s of sites) {
+      const ppl = [...new Map(by[s.id].map(e => [e.p.id, e.p])).values()];
+      const det = h("details", { class: "town" },
+        h("summary", {}, h("span", { class: "tn", text: s.name }),
+          h("span", { class: "stack" }, ppl.slice(0, 4).map(q => avatar(q))),
+          h("span", { class: "n", text: ppl.length + (ppl.length > 1 ? " people" : " person") })),
+        h("ul", { class: "people" }, by[s.id].map(e => personRow(e.p, e.x))));
+      if (entries.length <= 12) det.open = true;
+      pane.append(det);
+    }
+  }
+  const rest = [...(by.tbd || []), ...(by.other || [])];
+  if (rest.length) pane.append(h("div", { class: "grouphead", text: "Site not set" }), h("ul", { class: "people" }, rest.map(e => personRow(e.p, e.x, SPECIAL[e.x.site]))));
+}
+
+// panel: classmates
+function renderClassPane() {
+  const pane = $("pane-class"); pane.textContent = "";
+  const q = h("input", { type: "search", id: "classSearch", placeholder: "Search by name or town", value: classQuery, "aria-label": "Search classmates" });
+  q.addEventListener("input", () => { classQuery = q.value; renderList(); });
+  const list = h("div");
+  pane.append(h("p", { class: "muted small", style: "margin:0", text: people.length + (people.length === 1 ? " classmate has" : " classmates have") + " added a schedule." }), q, list);
+  function renderList() {
+    list.textContent = "";
+    const t = classQuery.trim().toLowerCase();
+    const shown = people.filter(p => !t || p.name.toLowerCase().includes(t) || p.blocks.some(b => siteName(b.site).toLowerCase().includes(t)));
+    if (!shown.length) { list.append(h("p", { class: "muted", text: people.length ? "No one matches that search." : "No one has added their schedule yet." })); return; }
+    for (const p of shown) {
+      const actions = [];
+      if (p.id === myId) actions.push(h("button", { class: "linkbtn", text: "Edit mine", onclick: () => setTab("me") }));
+      else if (isOwner) actions.push(removing === p.id
+        ? h("span", { class: "row" }, h("span", { class: "small", text: "Remove " + p.name + "?" }), h("button", { class: "btn danger", text: "Remove", onclick: () => removePerson(p.id) }), h("button", { class: "linkbtn", text: "Keep", onclick: () => { removing = null; renderClassPane(); } }))
+        : h("button", { class: "linkbtn", style: "color:var(--warn)", text: "Remove", onclick: () => { removing = p.id; renderClassPane(); } }));
+      list.append(h("div", { class: "mate" },
+        h("div", { class: "matehead" }, avatar(p, true), h("div", {}, h("div", { class: "nm" }, p.name, p.tw ? h("span", { class: "chip", style: "margin-left:8px", text: "TRUST/WRITE" }) : null),
+          p.phone ? h("div", { class: "row" }, h("span", { class: "phone", text: p.phone }), copyBtn(p.phone)) : h("div", { class: "muted small", text: "No phone added" }))),
+        h("dl", { class: "sched" }, p.blocks.flatMap((b, i) => [h("dt", { text: BNAME[i] }),
+          h("dd", {}, partsOf(b, i).map(x => h("div", { text: (x.when ? x.when + ": " : "") + (x.site || x.rot ? [ROT_NAME[x.rot], siteName(x.site) + (x.place ? " – " + x.place : "")].filter(Boolean).join(" · ") : "—") })))])),
+        actions.length ? h("div", { class: "row" }, actions) : null));
+    }
+  }
+  renderList();
+}
+async function removePerson(id) {
+  try { await db.collection("people").doc(id).delete(); removing = null; } catch (_) { removing = null; }
+  renderClassPane();
+}
+
+// panel: my info
+function ensureDraft() {
+  if (draft) return;
+  const me = people.find(p => p.id === myId);
+  draft = me ? { name: me.name === "Unnamed classmate" ? "" : me.name, phone: me.phone, photo: me.photo, tw: me.tw, blocks: me.blocks.map(b => Object.assign({}, b, { b2: Object.assign({}, b.b2) })) }
+             : { name: "", phone: "", photo: "", tw: false, blocks: BLOCKS.map(() => ({ site: "", rot: "", place: "", split: false, b2: { site: "", rot: "", place: "" } })) };
+}
+function siteSelect(b, i) {
+  const s = h("select", { id: "site-" + i, onchange: e => { b.site = e.target.value; dirty = true; const dl = $("places-" + i); if (dl) fillPlaces(dl, b.site); } },
+    h("option", { value: "", text: "Location" }),
+    h("option", { value: "tbd", text: SPECIAL.tbd }),
+    REGIONS.map(([rc, rn]) => h("optgroup", { label: rn }, SITES.filter(s => s.region === rc).sort((a, c) => a.name.localeCompare(c.name)).map(s => h("option", { value: s.id, text: s.name })))),
+    h("option", { value: "other", text: SPECIAL.other }));
+  s.value = b.site; return s;
+}
+function fillPlaces(dl, site) { dl.textContent = ""; for (const v of PLACES[site] || []) dl.append(h("option", { value: v })); }
+function placeInput(b, i) {
+  const dl = h("datalist", { id: "places-" + i }); fillPlaces(dl, b.site);
+  const inp = h("input", { type: "text", id: "place-" + i, list: "places-" + i, maxlength: 80, placeholder: "Hospital or clinic (optional), e.g. Harborview", "aria-label": "Hospital or clinic", value: b.place || "", oninput: e => { b.place = e.target.value; dirty = true; } });
+  return h("div", {}, inp, dl);
+}
+function rotSelect(b, i) {
+  const s = h("select", { id: "rot-" + i, onchange: e => { b.rot = e.target.value; dirty = true; } }, h("option", { value: "", text: "Rotation" }), ROTS.map(([k, v]) => h("option", { value: k, text: v })));
+  s.value = b.rot; return s;
+}
+async function takePhoto(file, preview, st) {
+  st.textContent = "";
+  try {
+    const url = URL.createObjectURL(file);
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const side = Math.min(img.naturalWidth, img.naturalHeight), out = 320;
+    const c = document.createElement("canvas"); c.width = c.height = out;
+    c.getContext("2d").drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, out, out);
+    URL.revokeObjectURL(url);
+    draft.photo = c.toDataURL("image/jpeg", 0.82); dirty = true;
+    preview.replaceWith(avatar({ photo: draft.photo, name: draft.name }, true));
+    renderMe();
+  } catch (_) { st.textContent = "Couldn't read that picture. Try a JPG or PNG."; st.className = "status err"; }
+}
+function renderMe() {
+  const pane = $("pane-me"); pane.textContent = "";
+  ensureDraft();
+  const pst = h("p", { class: "status" });
+  const preview = avatar({ photo: draft.photo, name: draft.name }, true);
+  const file = h("input", { type: "file", id: "photo", accept: "image/*", hidden: true, onchange: e => e.target.files[0] && takePhoto(e.target.files[0], preview, pst) });
+  const form = h("form", { class: "form", onsubmit: e => { e.preventDefault(); save(); } },
+    h("div", { class: "photo" }, preview, h("div", { class: "row" },
+      h("button", { type: "button", class: "btn ghost", text: draft.photo ? "Change photo" : "Add photo", onclick: () => file.click() }),
+      draft.photo ? h("button", { type: "button", class: "linkbtn", text: "Remove", onclick: () => { draft.photo = ""; dirty = true; renderMe(); } }) : null, file)),
+    pst,
+    h("label", { class: "f", for: "name" }, "Name", h("input", { type: "text", id: "name", maxlength: 60, autocomplete: "name", placeholder: "First and last", value: draft.name, oninput: e => { draft.name = e.target.value; dirty = true; } })),
+    h("label", { class: "f", for: "phone" }, "Phone", h("input", { type: "tel", id: "phone", maxlength: 30, autocomplete: "tel", placeholder: "(509) 555-0123", value: draft.phone, oninput: e => { draft.phone = e.target.value; dirty = true; } })),
+    h("p", { class: "muted small", style: "margin:0", text: "Everyone has 8 blocks: Internal Medicine (pick it for both of its blocks), Surgery, OB-GYN, Pediatrics, Psychiatry, Family Medicine, and a break or elective block, in whatever order you were assigned." }),
+    h("label", { class: "check", for: "tw" }, h("input", { type: "checkbox", id: "tw", checked: draft.tw, onchange: e => { draft.tw = e.target.checked; dirty = true; renderMe(); } }),
+      "I'm a TRUST or WRITE student (lets you split a block into two 3-week halves)"),
+    draft.blocks.map((b, i) => {
+      const split = draft.tw && b.split;
+      const toggle = draft.tw ? h("label", { class: "check", for: "split-" + i }, h("input", { type: "checkbox", id: "split-" + i, checked: split, onchange: e => { b.split = e.target.checked; dirty = true; renderMe(); } }), "Split into two 3-week halves") : null;
+      const row = (x, id) => [h("div", { class: "two" }, siteSelect(x, id), rotSelect(x, id)), placeInput(x, id)];
+      return h("div", { class: "blk" },
+        h("div", { class: "lab" }, BNAME[i], h("span", { text: blockRange(i) })),
+        toggle,
+        split ? [h("div", { class: "half" }, h("div", { class: "hl", text: halfRange(i, 0) }), row(b, i + "a")),
+                 h("div", { class: "half" }, h("div", { class: "hl", text: halfRange(i, 1) }), row(b.b2, i + "b"))]
+              : row(b, i));
+    }),
+    h("div", { class: "row" }, h("button", { class: "btn", type: "submit", disabled: saving, text: saving ? "Saving…" : "Save" })),
+    h("p", { class: "status " + statusKind, role: "status", text: statusMsg }));
+  const ny = nearYou();
+  pane.append(form);
+  if (ny) pane.append(ny);
+}
+async function save() {
+  const name = draft.name.trim(), phone = draft.phone.trim();
+  const set = (m, k) => { statusMsg = m; statusKind = k; renderMe(); };
+  if (!name) return set("Add your name so classmates know who you are.", "err");
+  if (phone && !/^[0-9+().\-\s]{7,30}$/.test(phone)) return set("That phone number has characters it shouldn't. Use digits, spaces, dashes or parentheses.", "err");
+  saving = true; set("", "");
+  try {
+    await db.collection("people").doc(myId).set({ name: name.slice(0, 60), phone, photo: draft.photo || "", tw: !!draft.tw,
+      blocks: draft.blocks.map(b => ({ site: b.site, rot: b.rot, place: (b.place || "").slice(0, 80), split: !!draft.tw && !!b.split, b2: { site: b.b2.site, rot: b.b2.rot, place: (b.b2.place || "").slice(0, 80) } })),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    saving = false; dirty = false; set("Saved. You're on the map.", "ok");
+  } catch (e) {
+    saving = false;
+    set(e && e.code === "permission-denied" ? "The site didn't accept the save. Make sure you're signed in with your NetID@uw.edu account; if you are, the photo may be too large, so try removing it." :
+        "Couldn't save just now. Check your connection and try again.", "err");
+  }
+}
+function nearYou() {
+  const me = people.find(p => p.id === myId);
+  if (!me) return null;
+  const items = [];
+  const seen = new Set();
+  me.blocks.forEach((b, i) => {
+    for (const p of people) {
+      if (p.id === myId) continue;
+      for (const k of [0, 1]) {
+        const mine = b.split && k ? b.b2 : b, theirs = p.blocks[i].split && k ? p.blocks[i].b2 : p.blocks[i];
+        if (!BYID[mine.site] || !BYID[theirs.site] || seen.has(p.id + i + theirs.site)) continue;
+        const d = miles(BYID[mine.site], BYID[theirs.site]);
+        if (d <= 75) { seen.add(p.id + i + theirs.site); items.push({ i, p, d, site: theirs.site }); }
+      }
+    }
+  });
+  return h("div", { class: "near" }, h("h3", { text: "Classmates near you" }),
+    items.length ? items.map(it => h("p", {}, h("strong", { text: it.p.name }),
+      h("span", { class: "muted", text: " · " + BNAME[it.i] + " · " + (it.d < 1 ? "same town, " + BYID[it.site].name : BYID[it.site].name + ", " + Math.round(it.d) + " mi away") })))
+      : h("p", { class: "muted small", text: "No one shares a block within 75 miles of you yet." }));
+}
+
+// tabs
+function setTab(t) {
+  tab = t;
+  for (const n of ["block", "class", "me"]) { $("tab-" + n).setAttribute("aria-selected", String(n === t)); $("pane-" + n).hidden = n !== t; }
+  if (t === "class") renderClassPane();
+  if (t === "me") renderMe();
+}
+$("tab-block").addEventListener("click", () => setTab("block"));
+$("tab-class").addEventListener("click", () => setTab("class"));
+$("tab-me").addEventListener("click", () => setTab("me"));
+
+function renderAll() {
+  renderBlockBar(); renderMap(); renderBlockPane();
+  if (tab === "class") renderClassPane();
+  if (tab === "me" && !dirty) renderMe();
+}
+
+// ---------- start ----------
+if (!fbReady) showGateMessage("This site isn't connected to its database yet. Paste the Firebase settings into index.html (see the setup guide).");
+else auth.onAuthStateChanged(user => {
+  if (!user) { leaveApp(); showSignIn(); return; }
+  if (!isUW(user.email) || !user.emailVerified) { leaveApp(); showWrongAccount(user.email || "an unknown account"); return; }
+  db = fdb; myId = user.uid; myEmail = user.email;
+  isOwner = ADMIN_EMAILS.map(x => x.toLowerCase()).includes(user.email.toLowerCase());
+  enterApp();
+});
+}
+</script>
+</body>
+</html>
