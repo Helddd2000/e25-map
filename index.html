@@ -150,7 +150,14 @@ header.top p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
 .sblk .lab .sitebtn { font-family: var(--display); font-size: 19px; font-weight: 600; }
 .sblk .lab span { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .sblk .mine { margin: 0; font-weight: 600; }
-.sblk .count { margin: 4px 0 -2px; color: var(--gold); font-weight: 700; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; position: sticky; top: 0; z-index: 5; }
+.seg button { border: 0; background: transparent; color: var(--muted); border-radius: 9px; padding: 8px 6px; min-height: 48px; font-weight: 700; font-size: 15px; cursor: pointer; display: grid; line-height: 1.15; }
+.seg button small { font-weight: 400; font-size: 12px; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(20, 12, 40, .12); }
+.counts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.cnt { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 3px 10px; min-height: 32px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.cnt.on { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+.both-tag { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); vertical-align: 1px; }
 .sblk.now .lab .sitebtn { color: var(--accent); }
 details.more summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 14px; padding: 6px 0; min-height: 36px; }
 .tab { background: none; border: 0; padding: 14px 6px 11px; font-weight: 600; font-size: 15px; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; min-height: 48px; }
@@ -863,54 +870,72 @@ async function save() {
   }
 }
 
-// ---------- my schedule: each block with who's nearby ----------
-function nearbyFor(me, i) {
-  const mine = partsOf(me.blocks[i], i).filter(x => BYID[x.site]);
-  const out = new Map();
+// ---------- my schedule: each block with who's nearby or on the same rotation ----------
+let schedMode = "near"; // "near" | "rot"
+try { if (localStorage.getItem("e25-sched-mode") === "rot") schedMode = "rot"; } catch (_) {}
+// matches[mode] for block i: one entry per classmate, closest first
+function matchesFor(me, i) {
+  const mine = partsOf(me.blocks[i], i);
+  const near = new Map(), rot = new Map(), both = new Set();
   for (const x of mine) for (const p of people) {
     if (p.id === me.id) continue;
     for (const y of partsOf(p.blocks[i], i)) {
-      if (!BYID[y.site]) continue;
       if (x.half >= 0 && y.half >= 0 && x.half !== y.half) continue;
-      const d = miles(BYID[x.site], BYID[y.site]);
-      if (d > 75) continue;
-      const prev = out.get(p.id);
-      if (!prev || d < prev.d) out.set(p.id, { p, y, d });
+      const d = BYID[x.site] && BYID[y.site] ? miles(BYID[x.site], BYID[y.site]) : Infinity;
+      const sameRot = !!x.rot && x.rot === y.rot;
+      const entry = { p, y, d, sameRot };
+      if (sameRot && d <= 75) both.add(p.id);
+      if (d <= 75) { const prev = near.get(p.id); if (!prev || d < prev.d || (d === prev.d && sameRot)) near.set(p.id, entry); }
+      if (sameRot) { const prev = rot.get(p.id); if (!prev || d < prev.d) rot.set(p.id, entry); }
     }
   }
-  return [...out.values()].sort((a, b) => a.d - b.d || a.p.name.localeCompare(b.p.name));
+  const sort = m => [...m.values()].sort((a, b) => a.d - b.d || a.p.name.localeCompare(b.p.name));
+  const n = sort(near), r = sort(rot);
+  // flag people who are nearby and on the same rotation at the same time
+  for (const e of n.concat(r)) e.both = both.has(e.p.id);
+  return { near: n, rot: r };
 }
-function nearRow(n) {
-  const where = n.d < 1 ? "Same town" : BYID[n.y.site].name + " · " + Math.round(n.d) + " mi";
-  return h("li", { class: "person" }, avatar(n.p),
-    h("span", { class: "nm" }, n.p.name, h("span", { class: "meta" }, n.y.rot ? h("span", { class: "chip", text: ROT_NAME[n.y.rot] }) : null, [where, n.y.when].filter(Boolean).join(" · "))),
+function matchRow(n) {
+  const where = n.d < 1 ? "Same town" : n.d < Infinity ? BYID[n.y.site].name + " · " + Math.round(n.d) + " mi" : (siteName(n.y.site) || "Location not set");
+  return h("li", { class: "person" + (n.both ? " both" : "") }, avatar(n.p),
+    h("span", { class: "nm" }, n.p.name, n.both ? h("span", { class: "both-tag", title: "Nearby and on the same rotation", text: "Both" }) : null,
+      h("span", { class: "meta" }, n.y.rot ? h("span", { class: "chip", text: ROT_NAME[n.y.rot] }) : null, [where, n.y.when].filter(Boolean).join(" · "))),
     n.p.phone ? h("span", { style: "text-align:right" }, h("span", { class: "phone small", text: n.p.phone }), h("br"), copyBtn(n.p.phone)) : h("span"));
 }
+function setSchedMode(m) { schedMode = m; try { localStorage.setItem("e25-sched-mode", m); } catch (_) {} renderSched(); }
 function renderSched() {
   const pane = $("pane-sched"); pane.textContent = "";
   const me = people.find(p => p.id === myId);
   if (!me) {
     pane.append(h("div", { class: "empty" }, h("h3", { text: "You haven't added your schedule yet" }),
-      h("p", { class: "muted", text: "Add your blocks and you'll see who's rotating near you in each one." }),
+      h("p", { class: "muted", text: "Add your blocks and you'll see who's near you and who's on the same rotation in each one." }),
       h("div", {}, h("button", { class: "btn", text: "Edit my info", onclick: () => setTab("me") }))));
     return;
   }
-  pane.append(h("p", { class: "muted small", style: "margin:0", text: "Classmates within 75 miles of you in each block, closest first." }));
+  pane.append(h("div", { class: "seg", role: "group", "aria-label": "Show classmates who are" },
+    h("button", { type: "button", "aria-pressed": String(schedMode === "near"), onclick: () => setSchedMode("near") }, "Nearby", h("small", { text: "within 75 mi" })),
+    h("button", { type: "button", "aria-pressed": String(schedMode === "rot"), onclick: () => setSchedMode("rot") }, "Same rotation", h("small", { text: "anywhere" }))));
   me.blocks.forEach((b, i) => {
     const parts = partsOf(b, i);
-    const placed = parts.some(x => BYID[x.site]);
-    const near = placed ? nearbyFor(me, i) : [];
+    const m = matchesFor(me, i), list = m[schedMode];
+    const myRots = [...new Set(parts.map(x => x.rot).filter(Boolean))].map(r => ROT_NAME[r]).join(" / ");
     const card = h("section", { class: "sblk" + (i === selBlock ? " now" : "") },
       h("div", { class: "lab" }, h("button", { class: "sitebtn", onclick: () => { goBlock(i); setTab("block"); } }, BNAME[i]), h("span", { text: blockRange(i) })),
       parts.map(x => h("p", { class: "mine" }, x.when ? h("span", { class: "muted", text: x.when + ": " }) : null,
         x.site || x.rot ? [ROT_NAME[x.rot], siteName(x.site) + (x.place ? " – " + x.place : "")].filter(Boolean).join(" · ") : "Not filled in yet")));
-    if (!placed) card.append(h("p", { class: "muted small", text: "Add a location for this block to see who's nearby." }));
-    else if (!near.length) card.append(h("p", { class: "muted small", text: "No classmates within 75 miles yet." }));
+    const placed = parts.some(x => BYID[x.site]), hasRot = parts.some(x => x.rot);
+    // both counts on one line; tapping one switches the view
+    const cnt = (mode, text) => h("button", { type: "button", class: "cnt" + (schedMode === mode ? " on" : ""), onclick: () => setSchedMode(mode), text });
+    const counts = [];
+    if (placed) counts.push(cnt("near", m.near.length + " nearby"));
+    if (hasRot) counts.push(cnt("rot", m.rot.length + " on " + (myRots || "your rotation")));
+    if (counts.length) card.append(h("div", { class: "counts" }, counts));
+    const missing = schedMode === "near" ? (!placed && "Add a location for this block to see who's nearby.") : (!hasRot && "Add a rotation for this block to see who's on the same one.");
+    if (missing) card.append(h("p", { class: "muted small", text: missing }));
+    else if (!list.length) card.append(h("p", { class: "muted small", text: schedMode === "near" ? "No classmates within 75 miles yet." : "No one else has entered this rotation for this block yet." }));
     else {
-      const same = near.filter(n => n.d < 1).length;
-      card.append(h("p", { class: "count small", text: near.length + " nearby" + (same ? " · " + same + " in the same town" : "") }));
-      card.append(h("ul", { class: "people" }, near.slice(0, 4).map(nearRow)));
-      if (near.length > 4) card.append(h("details", { class: "more" }, h("summary", { text: "Show " + (near.length - 4) + " more" }), h("ul", { class: "people" }, near.slice(4).map(nearRow))));
+      card.append(h("ul", { class: "people" }, list.slice(0, 4).map(matchRow)));
+      if (list.length > 4) card.append(h("details", { class: "more" }, h("summary", { text: "Show " + (list.length - 4) + " more" }), h("ul", { class: "people" }, list.slice(4).map(matchRow))));
     }
     pane.append(card);
   });
