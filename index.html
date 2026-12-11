@@ -126,22 +126,36 @@ header.top p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
 .now-head { font-family: var(--display); font-weight: 600; font-size: 20px; color: var(--accent); }
 .now-body { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .now-near { border: 0; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 4px 12px 4px 6px; min-height: 40px; font-weight: 700; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
-.tlwrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
-.tl { border-collapse: collapse; width: 100%; font-size: 12px; }
-.tl th, .tl td { padding: 4px 3px; border-bottom: 1px solid var(--line); text-align: center; }
-.tl thead th { font-weight: 700; color: var(--muted); white-space: nowrap; position: sticky; top: 0; background: var(--surface); }
-.tl th.who { text-align: left; position: sticky; left: 0; background: var(--surface); z-index: 1; min-width: 120px; max-width: 140px; }
-.tl tbody th.who { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; }
-.tl tbody th.who span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tl tbody th.who .av { width: 24px; height: 24px; font-size: 9px; flex: none; }
+.tlopen { justify-self: start; }
+body.modal-open { overflow: hidden; }
+.tlmodal { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; display: grid; align-content: start; gap: 10px;
+  padding: max(14px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.tlhead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tlhead h2 { font-size: 26px; margin-right: auto; }
+.tlhead input { flex: 1 1 220px; max-width: 360px; }
+.tlbody { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.tl { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 12px; }
+.tl col.c-who { width: clamp(84px, 18vw, 200px); }
+.tl th, .tl td { padding: 3px 2px; border-bottom: 1px solid var(--line); text-align: center; }
+.tl thead th { font-weight: 700; color: var(--muted); white-space: nowrap; position: sticky; top: 0; background: var(--surface); z-index: 1; font-size: clamp(9px, 1.6vw, 13px); padding-block: 8px; }
+.tl th.who { text-align: left; padding-left: 8px; }
+.tl tbody th.who { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl tbody th.who .av { width: 24px; height: 24px; font-size: 9px; display: inline-grid; vertical-align: middle; margin-right: 6px; }
 .tl tr.me th.who, .tl tr.me td { background: var(--gold-soft); }
 .tl .cur { background: var(--accent-soft); }
 .tl thead th.cur { color: var(--accent); }
 .tl td.go { cursor: pointer; }
-.tlc { display: flex; gap: 2px; min-width: 40px; }
-.tlb { flex: 1; border-radius: 5px; padding: 4px 0; font-size: 11px; font-weight: 700; line-height: 1.2; overflow: hidden; }
-.tlc.split .tlb { font-size: 9px; letter-spacing: -.02em; }
-.tlb.empty { background: transparent; border: 1px dashed var(--line); min-height: 22px; }
+.tlc { display: flex; gap: 2px; }
+.tlb { flex: 1; min-width: 0; border-radius: 5px; padding: 5px 0; font-size: 11px; line-height: 1.2; overflow: hidden; white-space: nowrap; }
+.tlb b { font-weight: 700; }
+.tlc.split .tlb { font-size: 9px; }
+.tlb.empty { background: transparent; border: 1px dashed var(--line); min-height: 24px; }
+@media (max-width: 640px) {
+  .tl tbody th.who .av { display: none; }
+  .tl tbody th.who { font-size: 12px; padding-left: 4px; }
+  .tlb { padding: 0; height: 22px; }
+  .tlb b { display: none; }
+}
 .tlkey { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
 .tlkey i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 .views button { flex: none; }
@@ -161,6 +175,7 @@ header.top p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
     <div style="display:grid;justify-items:end;gap:0"><span class="muted small" id="whoami"></span><button class="linkbtn" id="lockBtn">Sign out</button></div>
   </header>
   <section class="now" id="nowBar" aria-label="Right now"></section>
+  <div class="tlmodal" id="tlModal" role="dialog" aria-modal="true" aria-label="Class timeline" hidden></div>
 
   <div class="layout">
     <section class="card mapcard" aria-label="Map">
@@ -180,7 +195,30 @@ header.top p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
 .panel { display: grid; }
 .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
 .tabs .tab { font-size: 14px; line-height: 1.2; padding-inline: 4px; }
-.sblk { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--line); }
+.sblk { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.sblk.now { border-color: var(--accent); }
+.grps { display: grid; gap: 8px; }
+details.grp { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+details.grp summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px 14px; min-height: 52px; }
+details.grp .grp-text { flex: 1; min-width: 0; display: grid; }
+details.grp .grp-sub { font-size: 12px; font-weight: 700; color: var(--gold); }
+details.grp .stack { flex: none; }
+details.grp summary::-webkit-details-marker { display: none; }
+details.grp summary::after { content: "▸"; flex: none; color: var(--muted); transition: transform .15s; }
+details.grp[open] summary::after { transform: rotate(90deg); }
+details.grp .grp-label { font-weight: 700; }
+details.grp .people { padding: 4px 14px 10px; }
+details.grp .person { grid-template-columns: 36px minmax(0, 1fr) auto; }
+details.grp .person .av { width: 36px; height: 36px; font-size: 13px; }
+@media (max-width: 480px) {
+  .sblk { padding: 12px; }
+  details.grp summary { padding: 10px 12px; }
+  details.grp .people { padding: 2px 12px 8px; }
+  details.grp .person { grid-template-columns: 36px minmax(0, 1fr); }
+  details.grp .person > span:last-child { grid-column: 2; text-align: left !important; display: flex; align-items: center; gap: 8px; }
+  details.grp .person > span:last-child br { display: none; }
+}
+.grp-none { margin: 0; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 14px; }
 .sblk .lab { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
 .sblk .lab .sitebtn { font-family: var(--display); font-size: 19px; font-weight: 600; }
 .sblk .lab span { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -747,16 +785,13 @@ function renderClassPane() {
   const q = h("input", { type: "search", id: "classSearch", placeholder: "Search by name or town", value: classQuery, "aria-label": "Search classmates" });
   q.addEventListener("input", () => { classQuery = q.value; renderList(); });
   const list = h("div");
-  const seg = h("div", { class: "seg", role: "group", "aria-label": "Classmates view" },
-    h("button", { type: "button", "aria-pressed": String(classView === "list"), onclick: () => { classView = "list"; renderClassPane(); } }, "List"),
-    h("button", { type: "button", "aria-pressed": String(classView === "tl"), onclick: () => { classView = "tl"; renderClassPane(); } }, "Timeline"));
+  const seg = h("button", { type: "button", class: "btn ghost tlopen", onclick: openTimeline }, "View class timeline");
   pane.append(seg, h("p", { class: "muted small", style: "margin:0", text: people.length + (people.length === 1 ? " classmate has" : " classmates have") + " added a schedule." }), q, list);
   function renderList() {
     list.textContent = "";
     const t = classQuery.trim().toLowerCase();
     const shown = people.filter(p => !t || p.name.toLowerCase().includes(t) || p.blocks.some(b => siteName(b.site).toLowerCase().includes(t) || siteName(b.b2.site).toLowerCase().includes(t)));
     if (!shown.length) { list.append(h("p", { class: "muted", text: people.length ? "No one matches that search." : "No one has added their schedule yet." })); return; }
-    if (classView === "tl") { list.append(...timeline(shown)); return; }
     for (const p of shown) {
       const actions = [];
       if (p.id === myId) actions.push(h("button", { class: "linkbtn", text: "Edit mine", onclick: () => setTab("me") }));
@@ -912,8 +947,6 @@ async function save() {
 }
 
 // ---------- my schedule: each block with who's nearby or on the same rotation ----------
-let schedMode = "near"; // "near" | "rot"
-try { if (localStorage.getItem("e25-sched-mode") === "rot") schedMode = "rot"; } catch (_) {}
 // matches[mode] for block i: one entry per classmate, closest first
 function matchesFor(me, i) {
   const mine = partsOf(me.blocks[i], i);
@@ -943,7 +976,7 @@ function matchRow(n) {
       h("span", { class: "meta" }, n.y.rot ? h("span", { class: "chip", text: ROT_NAME[n.y.rot] }) : null, [where, n.y.when].filter(Boolean).join(" · "))),
     n.p.phone ? h("span", { style: "text-align:right" }, h("span", { class: "phone small", text: n.p.phone }), h("br"), copyBtn(n.p.phone)) : h("span"));
 }
-function setSchedMode(m) { schedMode = m; try { localStorage.setItem("e25-sched-mode", m); } catch (_) {} renderSched(); }
+const openGroups = new Set(); // which "nearby" / "same rotation" lists are expanded, e.g. "3near"
 function renderSched() {
   const pane = $("pane-sched"); pane.textContent = "";
   const me = people.find(p => p.id === myId);
@@ -953,32 +986,32 @@ function renderSched() {
       h("div", {}, h("button", { class: "btn", text: "Edit my info", onclick: () => setTab("me") }))));
     return;
   }
-  pane.append(h("div", { class: "seg", role: "group", "aria-label": "Show classmates who are" },
-    h("button", { type: "button", "aria-pressed": String(schedMode === "near"), onclick: () => setSchedMode("near") }, "Nearby", h("small", { text: "within 75 mi" })),
-    h("button", { type: "button", "aria-pressed": String(schedMode === "rot"), onclick: () => setSchedMode("rot") }, "Same rotation", h("small", { text: "anywhere" }))));
+  pane.append(h("p", { class: "muted small", style: "margin:0", text: "Tap a line to see who. Nearby means within 75 miles." }));
+  const plural = n => n + " classmate" + (n === 1 ? "" : "s");
   me.blocks.forEach((b, i) => {
     const parts = partsOf(b, i);
-    const m = matchesFor(me, i), list = m[schedMode];
-    const myRots = [...new Set(parts.map(x => x.rot).filter(Boolean))].map(r => ROT_NAME[r]).join(" / ");
-    const card = h("section", { class: "sblk" + (i === selBlock ? " now" : "") },
+    const m = matchesFor(me, i);
+    const placed = parts.some(x => BYID[x.site]);
+    const rotNames = [...new Set(parts.map(x => x.rot).filter(Boolean))].map(r => ROT_NAME[r]).join(" / ");
+    const group = (key, list, label, emptyText) => {
+      if (emptyText) return h("p", { class: "grp-none", text: emptyText });
+      if (!list.length) return h("p", { class: "grp-none", text: label.replace(/^0 classmates/, "No classmates") + " yet" });
+      const det = h("details", { class: "grp" },
+        h("summary", {}, h("span", { class: "stack" }, list.slice(0, 4).map(n => avatar(n.p))),
+          h("span", { class: "grp-text" }, h("span", { class: "grp-label", text: label }),
+            list.some(n => n.both) && key.endsWith("near") ? h("span", { class: "grp-sub", text: list.filter(n => n.both).length + " also on your rotation" }) : null)),
+        h("ul", { class: "people" }, list.map(matchRow)));
+      det.open = openGroups.has(key);
+      det.addEventListener("toggle", () => { det.open ? openGroups.add(key) : openGroups.delete(key); });
+      return det;
+    };
+    pane.append(h("section", { class: "sblk" + (i === selBlock ? " now" : "") },
       h("div", { class: "lab" }, h("button", { class: "sitebtn", onclick: () => { goBlock(i); setTab("block"); } }, BNAME[i]), h("span", { text: blockRange(i) })),
       parts.map(x => h("p", { class: "mine" }, x.when ? h("span", { class: "muted", text: x.when + ": " }) : null,
-        x.site || x.rot ? [ROT_NAME[x.rot], siteName(x.site) + (x.place ? " – " + x.place : "")].filter(Boolean).join(" · ") : "Not filled in yet")));
-    const placed = parts.some(x => BYID[x.site]), hasRot = parts.some(x => x.rot);
-    // both counts on one line; tapping one switches the view
-    const cnt = (mode, text) => h("button", { type: "button", class: "cnt" + (schedMode === mode ? " on" : ""), onclick: () => setSchedMode(mode), text });
-    const counts = [];
-    if (placed) counts.push(cnt("near", m.near.length + " nearby"));
-    if (hasRot) counts.push(cnt("rot", m.rot.length + " on " + (myRots || "your rotation")));
-    if (counts.length) card.append(h("div", { class: "counts" }, counts));
-    const missing = schedMode === "near" ? (!placed && "Add a location for this block to see who's nearby.") : (!hasRot && "Add a rotation for this block to see who's on the same one.");
-    if (missing) card.append(h("p", { class: "muted small", text: missing }));
-    else if (!list.length) card.append(h("p", { class: "muted small", text: schedMode === "near" ? "No classmates within 75 miles yet." : "No one else has entered this rotation for this block yet." }));
-    else {
-      card.append(h("ul", { class: "people" }, list.slice(0, 4).map(matchRow)));
-      if (list.length > 4) card.append(h("details", { class: "more" }, h("summary", { text: "Show " + (list.length - 4) + " more" }), h("ul", { class: "people" }, list.slice(4).map(matchRow))));
-    }
-    pane.append(card);
+        x.site || x.rot ? [ROT_NAME[x.rot], siteName(x.site) + (x.place ? " – " + x.place : "")].filter(Boolean).join(" · ") : "Not filled in yet")),
+      h("div", { class: "grps" },
+        group(i + "near", m.near, plural(m.near.length) + " nearby", placed ? "" : "Add a location for this block to see who's nearby."),
+        group(i + "rot", m.rot, plural(m.rot.length) + " also on " + (rotNames || "your rotation"), rotNames ? "" : "Add a rotation for this block to see who else is on it."))));
   });
 }
 
@@ -1027,40 +1060,62 @@ function renderNow() {
     const mine = parts.map(x => [ROT_NAME[x.rot], siteName(x.site)].filter(Boolean).join(" · ")).filter(Boolean).join(" / ") || "not filled in yet";
     const near = matchesFor(me, i).near;
     body.append(h("span", {}, h("span", { class: "muted", text: label + ": " }), h("strong", { text: mine })),
-      near.length ? h("button", { type: "button", class: "now-near", onclick: () => { goBlock(i); setTab("sched"); } },
+      near.length ? h("button", { type: "button", class: "now-near", onclick: () => { openGroups.add(i + "near"); goBlock(i); setTab("sched"); } },
         h("span", { class: "stack" }, near.slice(0, 5).map(n => avatar(n.p))), near.length + " classmate" + (near.length > 1 ? "s" : "") + " nearby") : h("span", { class: "muted", text: "No classmates nearby yet" }));
   }
   bar.append(h("div", { class: "now-head", text: head }), body);
 }
 
-// ---------- timeline ----------
+// ---------- timeline (full screen so all 8 blocks fit) ----------
 const BSHORT = ["Spr 1", "Spr 2", "Sum 1", "Sum 2", "Aut 1", "Aut 2", "Win 1", "Win 2"];
 const ROT_ABBR = { IM: "IM", SURG: "Surg", PEDS: "Peds", OB: "OB", PSYCH: "Psych", FM: "FM", NEURO: "Neuro", EM: "EM", WRITE: "WRITE", ELEC: "Elec", OFF: "Off", OTHER: "Other" };
 const ROT_COLOR = { IM: ["#4f5fcf", "#fff"], SURG: ["#c64b3f", "#fff"], PEDS: ["#2f8fb8", "#fff"], OB: ["#bd4b92", "#fff"], PSYCH: ["#7f52bd", "#fff"], FM: ["#3a8f55", "#fff"],
   NEURO: ["#b47a1f", "#fff"], EM: ["#c8621f", "#fff"], WRITE: ["#23807f", "#fff"], ELEC: ["#6f7889", "#fff"], OFF: ["#c9c3d6", "#2a2438"], OTHER: ["#968a70", "#fff"] };
-function timeline(list) {
+let tlQuery = "";
+function timelineTable(list) {
   const cur = BLOCKS.findIndex(b => b[0] <= todayISO() && todayISO() <= b[1]);
-  const bar = (x, i) => {
+  const bar = x => {
     if (!x.rot && !x.site) return h("span", { class: "tlb empty" });
     const c = ROT_COLOR[x.rot] || ["#9a93ad", "#fff"];
     const tip = [ROT_NAME[x.rot], siteName(x.site) + (x.place ? " – " + x.place : ""), x.when].filter(Boolean).join(" · ");
-    return h("span", { class: "tlb", title: tip, "aria-label": tip, style: "background:" + c[0] + ";color:" + c[1] }, ROT_ABBR[x.rot] || "?");
+    return h("span", { class: "tlb", title: tip, "aria-label": tip, style: "background:" + c[0] + ";color:" + c[1] }, h("b", { text: ROT_ABBR[x.rot] || "?" }));
   };
   const rows = list.slice().sort((a, b) => (b.id === myId) - (a.id === myId));
-  const table = h("table", { class: "tl" },
-    h("thead", {}, h("tr", {}, h("th", { class: "who", text: "Classmate" }), BSHORT.map((s, i) => h("th", { class: i === cur ? "cur" : "", text: s })))),
+  return h("table", { class: "tl" },
+    h("colgroup", {}, h("col", { class: "c-who" }), BSHORT.map(() => h("col"))),
+    h("thead", {}, h("tr", {}, h("th", { class: "who", text: "Classmate" }), BSHORT.map((s, i) => h("th", { class: i === cur ? "cur" : "", title: BNAME[i] + " · " + blockRange(i), text: s })))),
     h("tbody", {}, rows.map(p => h("tr", { class: p.id === myId ? "me" : "" },
       h("th", { class: "who", scope: "row" }, avatar(p), h("span", { text: p.id === myId ? "You" : p.name })),
       p.blocks.map((b, i) => {
         const parts = partsOf(b, i);
-        const td = h("td", { class: i === cur ? "cur" : "" }, h("span", { class: "tlc" + (parts.length > 1 ? " split" : "") }, parts.map(x => bar(x, i))));
+        const td = h("td", { class: i === cur ? "cur" : "" }, h("span", { class: "tlc" + (parts.length > 1 ? " split" : "") }, parts.map(bar)));
         const site = parts.find(x => BYID[x.site]);
-        if (site) { td.classList.add("go"); td.addEventListener("click", () => { goBlock(i); selSites = areaIds(site.site); setTab("block"); renderMap(); renderBlockPane(); }); }
+        if (site) { td.classList.add("go"); td.addEventListener("click", () => { closeTimeline(); goBlock(i); selSites = areaIds(site.site); setTab("block"); renderMap(); renderBlockPane(); }); }
         return td;
-    })))));
-  const key = h("div", { class: "tlkey" }, ROTS.map(([k, v]) => h("span", {}, h("i", { style: "background:" + ROT_COLOR[k][0] }), v)));
-  return [h("div", { class: "tlwrap" }, table), key, h("p", { class: "muted small", style: "margin:0", text: "Tap a block to see that town on the map. Split blocks show both halves." })];
+      })))));
 }
+function renderTimeline() {
+  const body = $("tlBody"); if (!body || $("tlModal").hidden) return;
+  const t = tlQuery.trim().toLowerCase();
+  const shown = people.filter(p => !t || p.name.toLowerCase().includes(t) || p.blocks.some(b => siteName(b.site).toLowerCase().includes(t) || siteName(b.b2.site).toLowerCase().includes(t)));
+  body.textContent = "";
+  body.append(shown.length ? timelineTable(shown) : h("p", { class: "muted", text: people.length ? "No one matches that search." : "No one has added their schedule yet." }));
+}
+function openTimeline() {
+  const modal = $("tlModal");
+  modal.textContent = "";
+  const q = h("input", { type: "search", id: "tlSearch", placeholder: "Search by name or town", value: tlQuery, "aria-label": "Search the timeline" });
+  q.addEventListener("input", () => { tlQuery = q.value; renderTimeline(); });
+  modal.append(
+    h("div", { class: "tlhead" }, h("h2", { text: "Class timeline" }), q, h("button", { type: "button", class: "btn ghost", text: "Close", onclick: closeTimeline })),
+    h("div", { class: "tlkey" }, ROTS.map(([k, v]) => h("span", {}, h("i", { style: "background:" + ROT_COLOR[k][0] }), v))),
+    h("div", { class: "tlbody", id: "tlBody" }),
+    h("p", { class: "muted small", style: "margin:0", text: "Tap a block to see that town on the map. Split blocks show both halves." }));
+  modal.hidden = false; document.body.classList.add("modal-open");
+  renderTimeline();
+}
+function closeTimeline() { $("tlModal").hidden = true; document.body.classList.remove("modal-open"); }
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("tlModal").hidden) closeTimeline(); });
 
 // tabs
 function setTab(t) {
@@ -1080,6 +1135,7 @@ function renderAll() {
   if (tab === "class") renderClassPane();
   if (tab === "sched") renderSched();
   if (tab === "me" && !dirty) renderMe();
+  renderTimeline();
 }
 
 // ---------- start ----------
