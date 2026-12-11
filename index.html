@@ -442,8 +442,9 @@ function showSignIn(err) {
     provider.setCustomParameters({ hd: "uw.edu", prompt: "select_account" });
     try { await auth.signInWithPopup(provider); }
     catch (e) {
-      if (e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")) { auth.signInWithRedirect(provider); return; }
       btn.disabled = false;
+      if (e && e.code === "auth/popup-blocked") { st.textContent = "Your browser blocked the sign-in window. Tap the button again, and allow pop-ups if it asks."; return; }
+      if (e && e.code === "auth/operation-not-supported-in-this-environment") { st.textContent = "Sign-in doesn't work inside this app's built-in browser. Open the link in Safari or Chrome instead."; return; }
       const code = (e && e.code) || "unknown";
       const why = {
         "auth/unauthorized-domain": "This web address isn't on Firebase's list of allowed sites. In Firebase, add it under Security → Authentication → Settings → Authorized domains.",
