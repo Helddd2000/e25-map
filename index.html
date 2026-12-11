@@ -111,13 +111,45 @@ header.top p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
 #map .face-pin circle.hit { pointer-events: all; }
 #map g[tabindex]:focus { outline: none; }
 #map g[tabindex]:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
-.views { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.maptools { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px; }
+.views { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.filter-btn { border: 1px solid var(--accent); background: var(--surface); color: var(--accent); border-radius: 999px; padding: 4px 14px; min-height: 36px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.filter-btn.on { background: var(--accent); color: var(--accent-ink); }
+.filters { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 10px; background: var(--bg); }
+.fhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
+.fchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fchip { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 4px 10px 4px 8px; min-height: 36px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.fchip .sw { width: 10px; height: 10px; border-radius: 50%; }
+.fchip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.now { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; display: grid; gap: 6px; }
+.now:empty { display: none; }
+.now-head { font-family: var(--display); font-weight: 600; font-size: 20px; color: var(--accent); }
+.now-body { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.now-near { border: 0; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 4px 12px 4px 6px; min-height: 40px; font-weight: 700; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.tlwrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+.tl { border-collapse: collapse; width: 100%; font-size: 12px; }
+.tl th, .tl td { padding: 4px 3px; border-bottom: 1px solid var(--line); text-align: center; }
+.tl thead th { font-weight: 700; color: var(--muted); white-space: nowrap; position: sticky; top: 0; background: var(--surface); }
+.tl th.who { text-align: left; position: sticky; left: 0; background: var(--surface); z-index: 1; min-width: 120px; max-width: 140px; }
+.tl tbody th.who { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; }
+.tl tbody th.who span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl tbody th.who .av { width: 24px; height: 24px; font-size: 9px; flex: none; }
+.tl tr.me th.who, .tl tr.me td { background: var(--gold-soft); }
+.tl .cur { background: var(--accent-soft); }
+.tl thead th.cur { color: var(--accent); }
+.tl td.go { cursor: pointer; }
+.tlc { display: flex; gap: 2px; min-width: 40px; }
+.tlb { flex: 1; border-radius: 5px; padding: 4px 0; font-size: 11px; font-weight: 700; line-height: 1.2; overflow: hidden; }
+.tlc.split .tlb { font-size: 9px; letter-spacing: -.02em; }
+.tlb.empty { background: transparent; border: 1px dashed var(--line); min-height: 22px; }
+.tlkey { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+.tlkey i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 .views button { flex: none; }
 .views button { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 4px 12px; min-height: 36px; font-size: 13px; font-weight: 600; cursor: pointer; }
 .views button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 #map .land, #map .inset, #map .face-ring, #map .leader, #map .badge { vector-effect: non-scaling-stroke; }
 #map .ghost { fill: var(--accent-soft); }
-.legend { margin: 0; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.legend { margin: 0; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; }
 .legend .a::before, .legend .b::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 .legend .a::before { background: var(--accent); } .legend .b::before { background: var(--dot); width: 6px; height: 6px; } 
 </style>
@@ -128,6 +160,7 @@ header.top p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
     </div>
     <div style="display:grid;justify-items:end;gap:0"><span class="muted small" id="whoami"></span><button class="linkbtn" id="lockBtn">Sign out</button></div>
   </header>
+  <section class="now" id="nowBar" aria-label="Right now"></section>
 
   <div class="layout">
     <section class="card mapcard" aria-label="Map">
@@ -137,7 +170,8 @@ header.top p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
         <button class="iconbtn" id="next" aria-label="Next block">›</button>
       </div>
       <div class="blocks" id="blockBtns" role="group" aria-label="Choose a block"></div>
-      <div class="views" id="views" role="group" aria-label="Map view"><button type="button" data-v="all" aria-pressed="true">Whole region</button><button type="button" data-v="wa" aria-pressed="false">Washington</button><button type="button" data-v="west" aria-pressed="false">Puget Sound</button><button type="button" data-v="id" aria-pressed="false">Idaho</button><button type="button" data-v="mt" aria-pressed="false">Montana</button><button type="button" data-v="wy" aria-pressed="false">Wyoming</button><button type="button" data-v="ak" aria-pressed="false">Alaska</button></div>
+      <div class="maptools"><div class="views" id="views" role="group" aria-label="Map view"><button type="button" data-v="all" aria-pressed="true">WWAMI</button><button type="button" data-v="wa" aria-pressed="false">Washington</button><button type="button" data-v="west" aria-pressed="false">Puget Sound</button><button type="button" data-v="id" aria-pressed="false">Idaho</button><button type="button" data-v="mt" aria-pressed="false">Montana</button><button type="button" data-v="wy" aria-pressed="false">Wyoming</button><button type="button" data-v="ak" aria-pressed="false">Alaska</button></div><button type="button" id="filterBtn" class="filter-btn" aria-expanded="false" aria-controls="filters">Filters</button></div>
+      <div class="filters" id="filters" hidden></div>
       <svg id="map" viewBox="0 0 770 465" role="img" aria-label="Schematic map of Washington, Idaho, Montana, Wyoming and Alaska with clerkship towns"></svg>
       <p class="legend"><span class="a">Classmates there (number = how many)</span><span class="b">WWAMI training town</span><span>Nearby towns share a pin</span></p>
     </section>
@@ -175,6 +209,7 @@ details.town summary .n { font-size: 13px; color: var(--muted); white-space: now
 .stack { display: flex; }
 .stack .av { width: 26px; height: 26px; font-size: 10px; border: 2px solid var(--surface); margin-left: -8px; }
 .stack .av:first-child { margin-left: 0; }
+.fnote { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--accent-soft); color: var(--accent); border-radius: 10px; padding: 4px 6px 4px 12px; font-weight: 600; }
 .sitebtn { all: unset; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
 .sitebtn:focus-visible { outline: 2px solid var(--accent); border-radius: 4px; }
 .sitebtn .n { font-size: 13px; color: var(--muted); font-weight: 400; }
@@ -212,7 +247,6 @@ details.town summary .n { font-size: 13px; color: var(--muted); white-space: now
       <div class="pane" id="pane-me" hidden></div>
     </aside>
   </div>
-  <p class="muted small" style="margin:0;max-width:72ch">Only people signed in with a UW account can see this, and each person can edit only their own entry. Only share what you're comfortable having classmates see. The map is schematic; Alaska is an inset at its own scale.</p>
 </div>
 
 <style>
@@ -426,7 +460,7 @@ const isUW = email => /@uw\.edu$/i.test(email || "");
 // ---------- state ----------
 let db = null, myId = null, myEmail = "", isOwner = false, unsub = null;
 let people = [];
-let selBlock = 0, selSites = null, tab = "block", classQuery = "";
+let selBlock = 0, selSites = null, tab = "block", classQuery = "", classView = "list";
 let draft = null, dirty = false, saving = false, statusMsg = "", statusKind = "", removing = null;
 
 function cleanHalf(b) {
@@ -514,7 +548,7 @@ function enterApp() {
 
 function entriesFor(b) {
   const out = [];
-  for (const p of people) for (const x of partsOf(p.blocks[b], b)) if (x.site) out.push({ p, x });
+  for (const p of people) for (const x of partsOf(p.blocks[b], b)) if (x.site && passes(p, x)) out.push({ p, x });
   return out;
 }
 
@@ -665,6 +699,8 @@ function personRow(p, x, metaText) {
 }
 function renderBlockPane() {
   const pane = $("pane-block"); pane.textContent = "";
+  if (filtersOn()) pane.append(h("div", { class: "fnote small" }, h("span", { text: "Filtered: " + [...fRots].map(k => ROT_NAME[k]).concat(fTW ? ["TRUST/WRITE only"] : []).join(", ") }),
+    h("button", { type: "button", class: "linkbtn", text: "Clear", onclick: () => { fRots.clear(); fTW = false; refilter(); } })));
   const entries = entriesFor(selBlock);
   if (selSites) {
     const here = entries.filter(e => selSites.includes(e.x.site));
@@ -711,12 +747,16 @@ function renderClassPane() {
   const q = h("input", { type: "search", id: "classSearch", placeholder: "Search by name or town", value: classQuery, "aria-label": "Search classmates" });
   q.addEventListener("input", () => { classQuery = q.value; renderList(); });
   const list = h("div");
-  pane.append(h("p", { class: "muted small", style: "margin:0", text: people.length + (people.length === 1 ? " classmate has" : " classmates have") + " added a schedule." }), q, list);
+  const seg = h("div", { class: "seg", role: "group", "aria-label": "Classmates view" },
+    h("button", { type: "button", "aria-pressed": String(classView === "list"), onclick: () => { classView = "list"; renderClassPane(); } }, "List"),
+    h("button", { type: "button", "aria-pressed": String(classView === "tl"), onclick: () => { classView = "tl"; renderClassPane(); } }, "Timeline"));
+  pane.append(seg, h("p", { class: "muted small", style: "margin:0", text: people.length + (people.length === 1 ? " classmate has" : " classmates have") + " added a schedule." }), q, list);
   function renderList() {
     list.textContent = "";
     const t = classQuery.trim().toLowerCase();
-    const shown = people.filter(p => !t || p.name.toLowerCase().includes(t) || p.blocks.some(b => siteName(b.site).toLowerCase().includes(t)));
+    const shown = people.filter(p => !t || p.name.toLowerCase().includes(t) || p.blocks.some(b => siteName(b.site).toLowerCase().includes(t) || siteName(b.b2.site).toLowerCase().includes(t)));
     if (!shown.length) { list.append(h("p", { class: "muted", text: people.length ? "No one matches that search." : "No one has added their schedule yet." })); return; }
+    if (classView === "tl") { list.append(...timeline(shown)); return; }
     for (const p of shown) {
       const actions = [];
       if (p.id === myId) actions.push(h("button", { class: "linkbtn", text: "Edit mine", onclick: () => setTab("me") }));
@@ -942,6 +982,86 @@ function renderSched() {
   });
 }
 
+// ---------- map filters ----------
+const fRots = new Set(); let fTW = false;
+const filtersOn = () => fRots.size > 0 || fTW;
+function passes(p, x) { return (!fRots.size || fRots.has(x.rot)) && (!fTW || p.tw); }
+function renderFilters() {
+  const btn = $("filterBtn"), box = $("filters");
+  const n = fRots.size + (fTW ? 1 : 0);
+  btn.textContent = n ? "Filters · " + n : "Filters";
+  btn.classList.toggle("on", n > 0);
+  box.textContent = "";
+  box.append(
+    h("div", { class: "fhead" }, h("strong", { text: "Show only these rotations" }), n ? h("button", { type: "button", class: "linkbtn", text: "Clear all", onclick: () => { fRots.clear(); fTW = false; refilter(); } }) : null),
+    h("div", { class: "fchips" }, ROTS.map(([k, v]) => h("button", { type: "button", class: "fchip", "aria-pressed": String(fRots.has(k)), onclick: () => { fRots.has(k) ? fRots.delete(k) : fRots.add(k); refilter(); } },
+      h("span", { class: "sw", style: "background:" + ROT_COLOR[k][0] }), v))),
+    h("label", { class: "check", for: "ftw" }, h("input", { type: "checkbox", id: "ftw", checked: fTW, onchange: e => { fTW = e.target.checked; refilter(); } }), "TRUST/WRITE students only"));
+}
+function refilter() { selSites = null; renderFilters(); renderBlockBar(); renderMap(); renderBlockPane(); }
+$("filterBtn").addEventListener("click", () => {
+  const box = $("filters"); box.hidden = !box.hidden;
+  $("filterBtn").setAttribute("aria-expanded", String(!box.hidden));
+});
+
+// ---------- "right now" banner ----------
+const dayDiff = (a, b) => Math.round((parseDay(a) - parseDay(b)) / 86400000);
+const inDays = n => n === 0 ? "today" : n === 1 ? "tomorrow" : "in " + n + " days";
+function renderNow() {
+  const bar = $("nowBar"); bar.textContent = "";
+  const t = todayISO();
+  let head, i;
+  if (t < BLOCKS[0][0]) { i = 0; head = "Clerkships start " + inDays(dayDiff(BLOCKS[0][0], t)) + " · " + fmt(BLOCKS[0][0], { month: "short", day: "numeric", year: "numeric" }); }
+  else if (t > BLOCKS[NB - 1][1]) { bar.append(h("div", { class: "now-head", text: "Third year is done. Nice work, E25s." })); return; }
+  else {
+    i = BLOCKS.findIndex(b => b[0] <= t && t <= b[1]);
+    if (i >= 0) head = BNAME[i] + " · day " + (dayDiff(t, BLOCKS[i][0]) + 1) + " of " + (dayDiff(BLOCKS[i][1], BLOCKS[i][0]) + 1) + " · ends " + inDays(dayDiff(BLOCKS[i][1], t));
+    else { i = BLOCKS.findIndex(b => b[0] > t); head = "Between blocks · " + BNAME[i] + " starts " + inDays(dayDiff(BLOCKS[i][0], t)); }
+  }
+  const me = people.find(p => p.id === myId);
+  const label = (t < BLOCKS[0][0] ? "Your first block" : BLOCKS[i][0] <= t ? "You now" : "You next");
+  const body = h("div", { class: "now-body" });
+  if (!me) body.append(h("span", { text: "Add your schedule to see who'll be near you." }), h("button", { type: "button", class: "btn ghost", text: "Edit my info", onclick: () => setTab("me") }));
+  else {
+    const parts = partsOf(me.blocks[i], i);
+    const mine = parts.map(x => [ROT_NAME[x.rot], siteName(x.site)].filter(Boolean).join(" · ")).filter(Boolean).join(" / ") || "not filled in yet";
+    const near = matchesFor(me, i).near;
+    body.append(h("span", {}, h("span", { class: "muted", text: label + ": " }), h("strong", { text: mine })),
+      near.length ? h("button", { type: "button", class: "now-near", onclick: () => { goBlock(i); setTab("sched"); } },
+        h("span", { class: "stack" }, near.slice(0, 5).map(n => avatar(n.p))), near.length + " classmate" + (near.length > 1 ? "s" : "") + " nearby") : h("span", { class: "muted", text: "No classmates nearby yet" }));
+  }
+  bar.append(h("div", { class: "now-head", text: head }), body);
+}
+
+// ---------- timeline ----------
+const BSHORT = ["Spr 1", "Spr 2", "Sum 1", "Sum 2", "Aut 1", "Aut 2", "Win 1", "Win 2"];
+const ROT_ABBR = { IM: "IM", SURG: "Surg", PEDS: "Peds", OB: "OB", PSYCH: "Psych", FM: "FM", NEURO: "Neuro", EM: "EM", WRITE: "WRITE", ELEC: "Elec", OFF: "Off", OTHER: "Other" };
+const ROT_COLOR = { IM: ["#4f5fcf", "#fff"], SURG: ["#c64b3f", "#fff"], PEDS: ["#2f8fb8", "#fff"], OB: ["#bd4b92", "#fff"], PSYCH: ["#7f52bd", "#fff"], FM: ["#3a8f55", "#fff"],
+  NEURO: ["#b47a1f", "#fff"], EM: ["#c8621f", "#fff"], WRITE: ["#23807f", "#fff"], ELEC: ["#6f7889", "#fff"], OFF: ["#c9c3d6", "#2a2438"], OTHER: ["#968a70", "#fff"] };
+function timeline(list) {
+  const cur = BLOCKS.findIndex(b => b[0] <= todayISO() && todayISO() <= b[1]);
+  const bar = (x, i) => {
+    if (!x.rot && !x.site) return h("span", { class: "tlb empty" });
+    const c = ROT_COLOR[x.rot] || ["#9a93ad", "#fff"];
+    const tip = [ROT_NAME[x.rot], siteName(x.site) + (x.place ? " – " + x.place : ""), x.when].filter(Boolean).join(" · ");
+    return h("span", { class: "tlb", title: tip, "aria-label": tip, style: "background:" + c[0] + ";color:" + c[1] }, ROT_ABBR[x.rot] || "?");
+  };
+  const rows = list.slice().sort((a, b) => (b.id === myId) - (a.id === myId));
+  const table = h("table", { class: "tl" },
+    h("thead", {}, h("tr", {}, h("th", { class: "who", text: "Classmate" }), BSHORT.map((s, i) => h("th", { class: i === cur ? "cur" : "", text: s })))),
+    h("tbody", {}, rows.map(p => h("tr", { class: p.id === myId ? "me" : "" },
+      h("th", { class: "who", scope: "row" }, avatar(p), h("span", { text: p.id === myId ? "You" : p.name })),
+      p.blocks.map((b, i) => {
+        const parts = partsOf(b, i);
+        const td = h("td", { class: i === cur ? "cur" : "" }, h("span", { class: "tlc" + (parts.length > 1 ? " split" : "") }, parts.map(x => bar(x, i))));
+        const site = parts.find(x => BYID[x.site]);
+        if (site) { td.classList.add("go"); td.addEventListener("click", () => { goBlock(i); selSites = areaIds(site.site); setTab("block"); renderMap(); renderBlockPane(); }); }
+        return td;
+    })))));
+  const key = h("div", { class: "tlkey" }, ROTS.map(([k, v]) => h("span", {}, h("i", { style: "background:" + ROT_COLOR[k][0] }), v)));
+  return [h("div", { class: "tlwrap" }, table), key, h("p", { class: "muted small", style: "margin:0", text: "Tap a block to see that town on the map. Split blocks show both halves." })];
+}
+
 // tabs
 function setTab(t) {
   tab = t;
@@ -956,7 +1076,7 @@ $("tab-sched").addEventListener("click", () => setTab("sched"));
 $("tab-me").addEventListener("click", () => setTab("me"));
 
 function renderAll() {
-  renderBlockBar(); renderMap(); renderBlockPane();
+  renderNow(); renderFilters(); renderBlockBar(); renderMap(); renderBlockPane();
   if (tab === "class") renderClassPane();
   if (tab === "sched") renderSched();
   if (tab === "me" && !dirty) renderMe();
