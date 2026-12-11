@@ -138,12 +138,21 @@ header.top p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
       <div class="blocks" id="blockBtns" role="group" aria-label="Choose a block"></div>
       <div class="views" id="views" role="group" aria-label="Map view"><button type="button" data-v="all" aria-pressed="true">Whole region</button><button type="button" data-v="wa" aria-pressed="false">Washington</button><button type="button" data-v="west" aria-pressed="false">Puget Sound</button><button type="button" data-v="id" aria-pressed="false">Idaho</button><button type="button" data-v="mt" aria-pressed="false">Montana</button><button type="button" data-v="wy" aria-pressed="false">Wyoming</button><button type="button" data-v="ak" aria-pressed="false">Alaska</button></div>
       <svg id="map" viewBox="0 0 770 465" role="img" aria-label="Schematic map of Washington, Idaho, Montana, Wyoming and Alaska with clerkship towns"></svg>
-      <p class="legend"><span class="a">Classmates there (number = how many)</span><span class="b">WWAMI training town</span><span>Nearby towns share a pin, like Spokane and Medical Lake</span></p>
+      <p class="legend"><span class="a">Classmates there (number = how many)</span><span class="b">WWAMI training town</span><span>Nearby towns share a pin</span></p>
     </section>
 
 <style>
 .panel { display: grid; }
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.tabs .tab { font-size: 14px; line-height: 1.2; padding-inline: 4px; }
+.sblk { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--line); }
+.sblk .lab { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.sblk .lab .sitebtn { font-family: var(--display); font-size: 19px; font-weight: 600; }
+.sblk .lab span { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.sblk .mine { margin: 0; font-weight: 600; }
+.sblk .count { margin: 4px 0 -2px; color: var(--gold); font-weight: 700; }
+.sblk.now .lab .sitebtn { color: var(--accent); }
+details.more summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 14px; padding: 6px 0; min-height: 36px; }
 .tab { background: none; border: 0; padding: 14px 6px 11px; font-weight: 600; font-size: 15px; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; min-height: 48px; }
 .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
 .pane { padding: 16px; display: grid; gap: 14px; }
@@ -186,10 +195,12 @@ details.town summary .n { font-size: 13px; color: var(--muted); white-space: now
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" id="tab-block" aria-selected="true">This block</button>
         <button class="tab" role="tab" id="tab-class" aria-selected="false">Classmates</button>
-        <button class="tab" role="tab" id="tab-me" aria-selected="false">My info</button>
+        <button class="tab" role="tab" id="tab-sched" aria-selected="false">My schedule</button>
+        <button class="tab" role="tab" id="tab-me" aria-selected="false">Edit my info</button>
       </div>
       <div class="pane" id="pane-block"></div>
       <div class="pane" id="pane-class" hidden></div>
+      <div class="pane" id="pane-sched" hidden></div>
       <div class="pane" id="pane-me" hidden></div>
     </aside>
   </div>
@@ -525,8 +536,6 @@ const mapEl = $("map");
     const ak = st === "AK";
     mapEl.append(sv("path", { class: "land", d: SHAPES[st].map((p, i) => { const [x, y] = proj(p[0], p[1], ak); return (i ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1); }).join("") + "Z" }));
   }
-  for (const n in LABELS) { const [x, y] = proj(LABELS[n][0], LABELS[n][1], false); mapEl.append(sv("text", { class: "stlabel", x, y, "text-anchor": "middle" }, n)); }
-  { const [x, y] = proj(-153, 67.9, true); mapEl.append(sv("text", { class: "stlabel", x, y, "text-anchor": "middle" }, "ALASKA")); }
   const defs = sv("defs", {}), cp = sv("clipPath", { id: "faceclip", clipPathUnits: "objectBoundingBox" });
   cp.append(sv("circle", { cx: 0.5, cy: 0.5, r: 0.5 })); defs.append(cp); mapEl.prepend(defs);
   mapEl.append(sv("g", { id: "pins" }));
@@ -561,7 +570,7 @@ const areaIds = id => AREA_OF[id] ? AREA_OF[id].ids : [id];
 const areaName = id => AREA_OF[id] ? AREA_OF[id].name : BYID[id].name;
 const FACE = 16;
 // map views: the whole region, or zoomed in on the crowded Puget Sound corner
-const VIEWS = { all: [0, 0, 770, 465], wa: [7, 35, 315, 190], west: [14, 36, 236, 142.5], id: [77, 30, 629, 380], mt: [302, 24, 450, 272], wy: [436, 225, 381, 230], ak: [-54, 228, 374, 226] };
+const VIEWS = { all: [0, 0, 770, 465], wa: [7, 35, 315, 190], west: [16, 44, 182, 110], id: [77, 30, 629, 380], mt: [302, 24, 450, 272], wy: [436, 225, 381, 230], ak: [-54, 228, 374, 226] };
 let view = "all";
 function setView(v) {
   view = v;
@@ -834,9 +843,7 @@ function renderMe() {
     }),
     h("div", { class: "row" }, h("button", { class: "btn", type: "submit", disabled: saving, text: saving ? "Saving…" : "Save" })),
     h("p", { class: "status " + statusKind, role: "status", text: statusMsg }));
-  const ny = nearYou();
   pane.append(form);
-  if (ny) pane.append(ny);
 }
 async function save() {
   const name = draft.name.trim(), phone = draft.phone.trim();
@@ -848,49 +855,84 @@ async function save() {
     await db.collection("people").doc(myId).set({ name: name.slice(0, 60), phone, photo: draft.photo || "", tw: !!draft.tw,
       blocks: draft.blocks.map(b => ({ site: b.site, rot: b.rot, place: (b.place || "").slice(0, 80), split: !!draft.tw && !!b.split, b2: { site: b.b2.site, rot: b.b2.rot, place: (b.b2.place || "").slice(0, 80) } })),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-    saving = false; dirty = false; set("Saved. You're on the map.", "ok");
+    saving = false; dirty = false; set("Saved. You're on the map. See who's near you under My schedule.", "ok");
   } catch (e) {
     saving = false;
     set(e && e.code === "permission-denied" ? "The site didn't accept the save. Make sure you're signed in with your NetID@uw.edu account; if you are, the photo may be too large, so try removing it." :
         "Couldn't save just now. Check your connection and try again.", "err");
   }
 }
-function nearYou() {
-  const me = people.find(p => p.id === myId);
-  if (!me) return null;
-  const items = [];
-  const seen = new Set();
-  me.blocks.forEach((b, i) => {
-    for (const p of people) {
-      if (p.id === myId) continue;
-      for (const k of [0, 1]) {
-        const mine = b.split && k ? b.b2 : b, theirs = p.blocks[i].split && k ? p.blocks[i].b2 : p.blocks[i];
-        if (!BYID[mine.site] || !BYID[theirs.site] || seen.has(p.id + i + theirs.site)) continue;
-        const d = miles(BYID[mine.site], BYID[theirs.site]);
-        if (d <= 75) { seen.add(p.id + i + theirs.site); items.push({ i, p, d, site: theirs.site }); }
-      }
+
+// ---------- my schedule: each block with who's nearby ----------
+function nearbyFor(me, i) {
+  const mine = partsOf(me.blocks[i], i).filter(x => BYID[x.site]);
+  const out = new Map();
+  for (const x of mine) for (const p of people) {
+    if (p.id === me.id) continue;
+    for (const y of partsOf(p.blocks[i], i)) {
+      if (!BYID[y.site]) continue;
+      if (x.half >= 0 && y.half >= 0 && x.half !== y.half) continue;
+      const d = miles(BYID[x.site], BYID[y.site]);
+      if (d > 75) continue;
+      const prev = out.get(p.id);
+      if (!prev || d < prev.d) out.set(p.id, { p, y, d });
     }
+  }
+  return [...out.values()].sort((a, b) => a.d - b.d || a.p.name.localeCompare(b.p.name));
+}
+function nearRow(n) {
+  const where = n.d < 1 ? "Same town" : BYID[n.y.site].name + " · " + Math.round(n.d) + " mi";
+  return h("li", { class: "person" }, avatar(n.p),
+    h("span", { class: "nm" }, n.p.name, h("span", { class: "meta" }, n.y.rot ? h("span", { class: "chip", text: ROT_NAME[n.y.rot] }) : null, [where, n.y.when].filter(Boolean).join(" · "))),
+    n.p.phone ? h("span", { style: "text-align:right" }, h("span", { class: "phone small", text: n.p.phone }), h("br"), copyBtn(n.p.phone)) : h("span"));
+}
+function renderSched() {
+  const pane = $("pane-sched"); pane.textContent = "";
+  const me = people.find(p => p.id === myId);
+  if (!me) {
+    pane.append(h("div", { class: "empty" }, h("h3", { text: "You haven't added your schedule yet" }),
+      h("p", { class: "muted", text: "Add your blocks and you'll see who's rotating near you in each one." }),
+      h("div", {}, h("button", { class: "btn", text: "Edit my info", onclick: () => setTab("me") }))));
+    return;
+  }
+  pane.append(h("p", { class: "muted small", style: "margin:0", text: "Classmates within 75 miles of you in each block, closest first." }));
+  me.blocks.forEach((b, i) => {
+    const parts = partsOf(b, i);
+    const placed = parts.some(x => BYID[x.site]);
+    const near = placed ? nearbyFor(me, i) : [];
+    const card = h("section", { class: "sblk" + (i === selBlock ? " now" : "") },
+      h("div", { class: "lab" }, h("button", { class: "sitebtn", onclick: () => { goBlock(i); setTab("block"); } }, BNAME[i]), h("span", { text: blockRange(i) })),
+      parts.map(x => h("p", { class: "mine" }, x.when ? h("span", { class: "muted", text: x.when + ": " }) : null,
+        x.site || x.rot ? [ROT_NAME[x.rot], siteName(x.site) + (x.place ? " – " + x.place : "")].filter(Boolean).join(" · ") : "Not filled in yet")));
+    if (!placed) card.append(h("p", { class: "muted small", text: "Add a location for this block to see who's nearby." }));
+    else if (!near.length) card.append(h("p", { class: "muted small", text: "No classmates within 75 miles yet." }));
+    else {
+      const same = near.filter(n => n.d < 1).length;
+      card.append(h("p", { class: "count small", text: near.length + " nearby" + (same ? " · " + same + " in the same town" : "") }));
+      card.append(h("ul", { class: "people" }, near.slice(0, 4).map(nearRow)));
+      if (near.length > 4) card.append(h("details", { class: "more" }, h("summary", { text: "Show " + (near.length - 4) + " more" }), h("ul", { class: "people" }, near.slice(4).map(nearRow))));
+    }
+    pane.append(card);
   });
-  return h("div", { class: "near" }, h("h3", { text: "Classmates near you" }),
-    items.length ? items.map(it => h("p", {}, h("strong", { text: it.p.name }),
-      h("span", { class: "muted", text: " · " + BNAME[it.i] + " · " + (it.d < 1 ? "same town, " + BYID[it.site].name : BYID[it.site].name + ", " + Math.round(it.d) + " mi away") })))
-      : h("p", { class: "muted small", text: "No one shares a block within 75 miles of you yet." }));
 }
 
 // tabs
 function setTab(t) {
   tab = t;
-  for (const n of ["block", "class", "me"]) { $("tab-" + n).setAttribute("aria-selected", String(n === t)); $("pane-" + n).hidden = n !== t; }
+  for (const n of ["block", "class", "sched", "me"]) { $("tab-" + n).setAttribute("aria-selected", String(n === t)); $("pane-" + n).hidden = n !== t; }
   if (t === "class") renderClassPane();
+  if (t === "sched") renderSched();
   if (t === "me") renderMe();
 }
 $("tab-block").addEventListener("click", () => setTab("block"));
 $("tab-class").addEventListener("click", () => setTab("class"));
+$("tab-sched").addEventListener("click", () => setTab("sched"));
 $("tab-me").addEventListener("click", () => setTab("me"));
 
 function renderAll() {
   renderBlockBar(); renderMap(); renderBlockPane();
   if (tab === "class") renderClassPane();
+  if (tab === "sched") renderSched();
   if (tab === "me" && !dirty) renderMe();
 }
 
