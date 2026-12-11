@@ -108,6 +108,7 @@ header.top p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
 #map .leader { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; }
 #map .anchor { fill: var(--accent); }
 #map .face-pin image, #map .face-pin circle, #map .face-pin text, #map .face-pin line { pointer-events: none; }
+#map .face-pin circle.hit { pointer-events: all; }
 #map g[tabindex]:focus { outline: none; }
 #map g[tabindex]:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
 .views { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
